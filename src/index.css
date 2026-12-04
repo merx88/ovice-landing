@@ -1,0 +1,31 @@
+@import 'tailwindcss';
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+@import '@fontsource-variable/fredoka';
+
+/* 3판 첫 기초 값: 앱 3D의 색(밝은 회색 바탕, 주황)에 맞춤. 방향이 정해지면 다시 정리한다. */
+@theme {
+  --color-page: #f4f4f6;
+  --color-ink: #17171a;
+  --color-ink-soft: #55555e;
+  --color-accent: #f5570a;
+  --color-accent-ink: #ffffff;
+  --color-bubble: #ffffff;
+  --font-sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  --font-display: 'Fredoka Variable', 'Pretendard Variable', system-ui, sans-serif;
+}
+
+html {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid #2f6fed;
+  outline-offset: 3px;
+}

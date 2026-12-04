@@ -13,8 +13,8 @@
 - 3D 재료는 ovice 앱(`/Users/mer/Develop/oh-my-vibecode/ovice`)에서 새로 가져오기로 했다 (소유자 결정, 2026-12-05): 건물 · 층 꾸밈 · 도시(`src/scene`), 캐릭터와 움직임(`src/character`, `public/models/ovice_guy.glb`), 방 배치표(`src/building`, 도구별 사무실 배치표 `src/building/offices/tables/`).
 - 이야기 구성 (소유자 스케치, 2026-12-05): three.js로, 스크롤을 내릴수록 **점점 넓어지는** 이야기. 큰 "ovice" 제목 옆에서 캐릭터가 책상에서 일함(말풍선) → 일어나 밖으로 나감 → 방금 있던 곳이 큰 건물이었음 → 건물 네 채와 각 역할 → 모여서 도시가 됨. (2판의 "도시에서 줌인"과 반대 방향)
 - 건물 네 채 (2026-12-05): **Claude 건물**(대화마다 직원 한 명이 일함) · **도구 회사**(깔아 둔 도구마다 회사 하나) · **공사장**(프로젝트마다 하나, 일할수록 층이 올라감) · **발전소**(사용량, 많이 쓰면 연기가 짙어짐). 앱 `src/scene/city`의 `ClaudeHouse` · `Company` · `Site` · `PowerPlant`.
-- 느낌 · 글꼴 · 색은 아직 정하지 않았다.
-- 만드는 도구도 방향이 정해진 뒤 다시 고른다.
+- 만드는 도구 (2026-12-05): Vite + React + TypeScript + Tailwind CSS v4, 3D는 앱과 같은 three.js + React Three Fiber + drei, 스크롤 움직임은 GSAP. 앱 3D 코드는 `src/ovice/`에 폴더 모양 그대로 복사해 쓴다(그 안 README 참고).
+- 글꼴 · 색 (임시, 2026-12-05): 제목 Fredoka, 본문 Pretendard, 바탕 밝은 회색 `#F4F4F6`, 강조 주황 `#F5570A`(앱 3D 색에 맞춤). 소유자가 아직 확정하지 않았다.
 
 ## 일하는 순서
 
