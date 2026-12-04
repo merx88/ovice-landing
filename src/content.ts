@@ -14,6 +14,9 @@ export interface FloorNames {
   memory: string
 }
 
+/** 장면 4 건물 이름표: 이름과 하는 일 한 줄. */
+export type BuildingNames = Record<'claude' | 'company' | 'site' | 'plant', { name: string; role: string }>
+
 export interface Content {
   hero: StoryText & {
     cta: string
@@ -25,6 +28,9 @@ export interface Content {
   /** 장면 3: 1층으로 내려와 밖에서 보니, 방금 있던 곳이 큰 건물의 한 층이었다. */
   scene3: StoryText
   floorNames: FloorNames
+  /** 장면 4: 건물 네 채와 각자 하는 일. */
+  scene4: StoryText
+  buildingNames: BuildingNames
   /** 일하는 캐릭터 머리 위 말풍선에 차례로 뜨는 말. */
   bubbles: readonly string[]
   /** 일어나 걸어갈 때 말풍선. */
@@ -54,9 +60,20 @@ export const CONTENT: Record<Lang, Content> = {
       description: '직원층 아래엔 내 자리인 대표실,\n지하엔 직원들의 기억 창고가 있어요.',
     },
     floorNames: { staff: '2F 직원층', chief: '1F 대표실', memory: 'B1 기억 창고' },
+    scene4: {
+      eyebrow: '건물 네 채',
+      title: '건물마다\n하는 일이 달라요',
+      description: '공사장은 일할수록 층이 올라가고,\n발전소는 많이 쓸수록 연기가 짙어져요.',
+    },
+    buildingNames: {
+      claude: { name: 'Claude 건물', role: '대화마다 직원 한 명' },
+      company: { name: '도구 회사', role: '깔아 둔 도구마다 하나' },
+      site: { name: '공사장', role: '프로젝트마다 하나' },
+      plant: { name: '발전소', role: '쓴 만큼 연기가 나요' },
+    },
     bubbles: ['로그인 오류 고치는 중', '테스트 돌려 보는 중', '거의 다 됐어요'],
     walkBubble: '잠깐 밖에 다녀올게요',
-    sceneLabel: 'Claude 건물. 하얀 후드티 캐릭터가 직원층 책상에서 일하다가 일어나 리프트를 타고 1층 대표실로 내려와요. 카메라가 물러나면 직원층·대표실·지하 기억 창고가 쌓인 건물이 보여요.',
+    sceneLabel: 'Claude 건물. 하얀 후드티 캐릭터가 직원층 책상에서 일하다가 일어나 리프트를 타고 1층 대표실로 내려와요. 카메라가 물러나면 직원층·대표실·지하 기억 창고가 쌓인 건물이 보이고, 겉벽이 올라와 건물이 된 뒤 옆에 도구 회사·공사장·발전소가 보여요.',
   },
   en: {
     hero: {
@@ -78,8 +95,19 @@ export const CONTENT: Record<Lang, Content> = {
       description: 'Below the staff floor is your office,\nand underground, your team’s memory.',
     },
     floorNames: { staff: '2F Staff', chief: '1F Your office', memory: 'B1 Memory' },
+    scene4: {
+      eyebrow: 'Four buildings',
+      title: 'Every building\nhas a job',
+      description: 'Sites grow taller as you work,\nand the plant smokes more the more you use.',
+    },
+    buildingNames: {
+      claude: { name: 'Claude building', role: 'One teammate per chat' },
+      company: { name: 'Tool company', role: 'One per tool you install' },
+      site: { name: 'Building site', role: 'One per project' },
+      plant: { name: 'Power plant', role: 'Smoke shows your usage' },
+    },
     bubbles: ['Fixing the login bug', 'Running the tests', 'Almost done'],
     walkBubble: 'Stepping out for a bit',
-    sceneLabel: 'The Claude building. A character in a white hoodie gets up from a desk on the staff floor and rides the lift down to the owner’s office. As the camera pulls back, the staff floor, the office and the memory store below are seen stacked as one building.',
+    sceneLabel: 'The Claude building. A character in a white hoodie gets up from a desk on the staff floor and rides the lift down to the owner’s office. As the camera pulls back, the staff floor, the office and the memory store below are seen stacked as one building; its walls rise, and beside it stand a tool company, a building site and a power plant.',
   },
 }

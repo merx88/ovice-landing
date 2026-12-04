@@ -7,6 +7,7 @@ import { measurePath, roundCorners, samplePath, type PathSample } from '../ovice
 import { LIFT_DOOR, LIFT_SPOT, STOREY } from '../ovice/scene/building/shellSpec'
 import { STAFF_FLOOR } from '../ovice/scene/floors/staff'
 import type { Vec3 } from '../ovice/scene/layout'
+import { CLAUDE_SCALE, GROUND_Y } from './city'
 
 export const HERO_DESK = 'desk3'
 const seat = STAFF_FLOOR.places[HERO_DESK]
@@ -23,14 +24,24 @@ const STAFF_WAY = roundCorners(
 /** 1층(대표실, 한 층 아래): 리프트 안 → 리프트 앞 → 방 앞쪽 가장자리로 걸어 나온다. */
 const down = (p: Vec3): Vec3 => [p[0], p[1] - STOREY, p[2]]
 const CHIEF_WAY = roundCorners([down(LIFT_SPOT.position), down(LIFT_DOOR), [5.6, -STOREY, 0.6], [3.4, -STOREY, 3.2]], 0.5)
+/**
+ * 장면 4: 1층 앞에서 건물 한가운데 정문으로 나가 계단을 내려와 건물 앞 땅에 선다.
+ * 정문은 Claude 건물 겉모습의 앞 가운데(x 1.3), 계단은 그 앞(모형 앞면 0.4 → 땅까지).
+ */
+const DOOR_X = 1.3
+const OUT_WAY = roundCorners(
+  [CHIEF_WAY[CHIEF_WAY.length - 1], [DOOR_X, -STOREY, 3.6], [DOOR_X, -STOREY, 0.85 + 0.42 * CLAUDE_SCALE], [DOOR_X, GROUND_Y, 0.85 + 0.62 * CLAUDE_SCALE], [DOOR_X + 1.2, GROUND_Y, 8.6]],
+  0.4,
+)
 /** 길 하나로 잇는다: 리프트 안에서 곧장 아래로 내려가는 한 토막이 사이에 낀다. */
-export const HERO_PATH = measurePath([...STAFF_WAY, ...CHIEF_WAY])
+export const HERO_PATH = measurePath([...STAFF_WAY, ...CHIEF_WAY, ...OUT_WAY.slice(1)])
 
 const lengthOf = (points: readonly Vec3[]) => measurePath(points).length
-/** 길 위 멈춤 자리(전체의 몇 %): 직원층 리프트 안, 1층 리프트 안. */
+/** 길 위 멈춤 자리(전체의 몇 %): 직원층 리프트 안, 1층 리프트 안, 1층 앞쪽(장면 3 끝). */
 export const HERO_STOPS = {
   staffLift: lengthOf(STAFF_WAY) / HERO_PATH.length,
   chiefLift: (lengthOf(STAFF_WAY) + STOREY) / HERO_PATH.length,
+  chiefFront: (lengthOf(STAFF_WAY) + STOREY + lengthOf(CHIEF_WAY)) / HERO_PATH.length,
 } as const
 /** 리프트 문에서 리프트 안까지 거리. */
 const DOOR_TO_SPOT = Math.abs(LIFT_DOOR[2] - LIFT_SPOT.position[2])

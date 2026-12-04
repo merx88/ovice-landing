@@ -20,10 +20,11 @@ import { CHIEF_FLOOR } from '../ovice/scene/floors/chief'
 import { MEMORY_FLOOR } from '../ovice/scene/floors/memory'
 import { STAFF_FLOOR } from '../ovice/scene/floors/staff'
 import type { Vec3 } from '../ovice/scene/layout'
-import type { FloorNames } from '../content'
+import type { BuildingNames, FloorNames } from '../content'
+import { City } from './City'
 import { createHero, HERO_PATH, HERO_STOPS, heroHidden, liftDoorsWanted, stepHero } from '../story/hero'
 import { progress } from '../story/progress'
-import { cameraAt, floorLabelOpacity, sceneAt, walkGoalAt, type CameraSpot } from '../story/timeline'
+import { cameraAt, floorLabelOpacity, sceneAt, shellRiseAt, walkGoalAt, type CameraSpot } from '../story/timeline'
 
 /** 리프트 문 열린 정도(0…1). 주인공이 움직이며 정하고, 층이 읽어 그린다. */
 const liftDoors = createStore<{ staff: number; chief: number }>(() => ({ staff: 0, chief: 0 }))
@@ -198,18 +199,30 @@ function FloorLabel({ text, storey }: { text: string; storey: number }) {
   )
 }
 
-/** Claude 건물: 직원층(2F, 높이 0) 아래로 대표실(1F)·기억 창고(B1). 아래층은 장면 2 끝 무렵부터 그린다. */
+/**
+ * Claude 건물 속: 직원층(2F, 높이 0) 아래로 대표실(1F)·기억 창고(B1), 그리고 일하는 직원들.
+ * 아래층은 장면 2 끝 무렵부터 그린다. 장면 4에서 겉벽이 다 올라오면 속은 그리지 않는다(B1은 땅 밑이라 먼저 숨긴다).
+ */
 function Building({ floorNames }: { floorNames: FloorNames }) {
   const below = useStore(progress, (s) => {
     const at = sceneAt(s.p)
-    return at.scene === 3 || (at.scene === 2 && at.t > 0.5)
+    return at.scene >= 3 || (at.scene === 2 && at.t > 0.5)
   })
+  const underground = useStore(progress, (s) => sceneAt(s.p).scene < 4)
+  const inside = useStore(progress, (s) => shellRiseAt(s.p) < 1)
   return (
     <>
-      <Floor plan={STAFF_FLOOR} storey={0} door="staff" />
-      <group visible={below}>
-        <Floor plan={CHIEF_FLOOR} storey={-1} door="chief" />
-        <Floor plan={MEMORY_FLOOR} storey={-2} />
+      <group visible={inside}>
+        <Floor plan={STAFF_FLOOR} storey={0} door="staff" />
+        {OTHERS.map((o) => (
+          <Desk key={o.desk} {...o} />
+        ))}
+        <group visible={below}>
+          <Floor plan={CHIEF_FLOOR} storey={-1} door="chief" />
+          <group visible={underground}>
+            <Floor plan={MEMORY_FLOOR} storey={-2} />
+          </group>
+        </group>
       </group>
       <FloorLabel text={floorNames.staff} storey={0} />
       <FloorLabel text={floorNames.chief} storey={-1} />
@@ -222,16 +235,17 @@ export interface OfficeSceneProps {
   bubbles: readonly string[]
   walkBubble: string
   floorNames: FloorNames
+  buildingNames: BuildingNames
   label: string
 }
 
-export function OfficeScene({ bubbles, walkBubble, floorNames, label }: OfficeSceneProps) {
+export function OfficeScene({ bubbles, walkBubble, floorNames, buildingNames, label }: OfficeSceneProps) {
   return (
     <Canvas
       shadows
       dpr={[1, 2]}
       frameloop="demand"
-      camera={{ position: [-1.7, 2.3, 5.0], fov: 32, near: 0.3, far: 200 }}
+      camera={{ position: [-1.7, 2.3, 5.0], fov: 32, near: 0.3, far: 400 }}
       gl={{ toneMapping: NeutralToneMapping, antialias: true }}
       aria-label={label}
       role="img"
@@ -240,10 +254,8 @@ export function OfficeScene({ bubbles, walkBubble, floorNames, label }: OfficeSc
       <Suspense fallback={null}>
         <Lighting />
         <Building floorNames={floorNames} />
+        <City names={buildingNames} />
         <Hero bubbles={bubbles} walkBubble={walkBubble} />
-        {OTHERS.map((o) => (
-          <Desk key={o.desk} {...o} />
-        ))}
       </Suspense>
     </Canvas>
   )

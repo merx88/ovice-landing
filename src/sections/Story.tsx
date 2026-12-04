@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { lazy, Suspense, useEffect, useRef, type CSSProperties } from 'react'
 import type { Content, StoryText } from '../content'
 import { progress } from '../story/progress'
-import { heroTextOpacity, scene2TextOpacity, scene3TextOpacity, snapAt, STORY } from '../story/timeline'
+import { heroTextOpacity, scene2TextOpacity, scene3TextOpacity, scene4TextOpacity, snapAt, STORY } from '../story/timeline'
 import { useReducedMotion } from '../useReducedMotion'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -41,6 +41,7 @@ export function Story({ content }: { content: Content }) {
   const heroLayer = useRef<HTMLDivElement>(null)
   const scene2Layer = useRef<HTMLDivElement>(null)
   const scene3Layer = useRef<HTMLDivElement>(null)
+  const scene4Layer = useRef<HTMLDivElement>(null)
   const { hero } = content
 
   // 진행률 → 글 투명도. React를 다시 그리지 않고 바로 고친다.
@@ -54,6 +55,7 @@ export function Story({ content }: { content: Content }) {
       }
       if (scene2Layer.current) scene2Layer.current.style.opacity = String(b)
       if (scene3Layer.current) scene3Layer.current.style.opacity = String(scene3TextOpacity(p))
+      if (scene4Layer.current) scene4Layer.current.style.opacity = String(scene4TextOpacity(p))
     }
     paint(progress.getState())
     return progress.subscribe(paint)
@@ -79,7 +81,7 @@ export function Story({ content }: { content: Content }) {
       <div className="sticky top-0 h-svh min-h-[560px] overflow-hidden">
         <div className="absolute inset-0">
           <Suspense fallback={null}>
-            <OfficeScene bubbles={content.bubbles} walkBubble={content.walkBubble} floorNames={content.floorNames} label={content.sceneLabel} />
+            <OfficeScene bubbles={content.bubbles} walkBubble={content.walkBubble} floorNames={content.floorNames} buildingNames={content.buildingNames} label={content.sceneLabel} />
           </Suspense>
         </div>
 
@@ -115,6 +117,9 @@ export function Story({ content }: { content: Content }) {
 
         {/* 장면 3 */}
         <SceneText text={content.scene3} layerRef={scene3Layer} id="scene3-title" />
+
+        {/* 장면 4 */}
+        <SceneText text={content.scene4} layerRef={scene4Layer} id="scene4-title" />
       </div>
     </section>
   )

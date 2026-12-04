@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { HERO_STOPS } from './hero'
 import {
+  buildingLabelOpacity,
   cameraAt,
   floorLabelOpacity,
   heroTextOpacity,
   sceneAt,
   scene2TextOpacity,
   scene3TextOpacity,
+  scene4TextOpacity,
+  shellRiseAt,
+  siteFloorsAt,
+  smokeAt,
   snapAt,
   STORY,
   walkGoalAt,
@@ -16,20 +21,20 @@ const startOf2 = STORY.scene1 / STORY.total
 const startOf3 = (STORY.scene1 + STORY.scene2) / STORY.total
 /** 장면 n 안에서 t 지점의 진행률. */
 const at2 = (t: number) => startOf2 + (startOf3 - startOf2) * t
-const at3 = (t: number) => startOf3 + (1 - startOf3) * t
+const startOf4 = (STORY.scene1 + STORY.scene2 + STORY.scene3) / STORY.total
+const at3 = (t: number) => startOf3 + (startOf4 - startOf3) * t
 const dist = (c: ReturnType<typeof cameraAt>) => Math.hypot(c.position[0] - c.target[0], c.position[1] - c.target[1], c.position[2] - c.target[2])
 
 describe('이야기 시간표', () => {
-  it('맨 위는 장면 1, 가운데는 장면 2, 끝은 장면 3의 끝', () => {
+  it('맨 위는 장면 1, 그다음 장면 2, 장면 3', () => {
     expect(sceneAt(0)).toEqual({ scene: 1, t: 0 })
     expect(sceneAt(startOf2 + 0.0001).scene).toBe(2)
     expect(sceneAt(startOf3 + 0.0001).scene).toBe(3)
-    expect(sceneAt(1)).toEqual({ scene: 3, t: 1 })
   })
 
   it('범위 밖 값은 양 끝으로 붙는다', () => {
     expect(sceneAt(-1)).toEqual({ scene: 1, t: 0 })
-    expect(sceneAt(2)).toEqual({ scene: 3, t: 1 })
+    expect(sceneAt(2)).toEqual({ scene: 4, t: 1 })
   })
 
   it('첫 화면 글은 장면 1 동안 보이고, 장면 2가 시작되면 사라진다', () => {
@@ -47,9 +52,9 @@ describe('이야기 시간표', () => {
 
   it('장면 3 글과 층 이름표는 장면 3에서만 보인다', () => {
     expect(scene3TextOpacity(startOf3)).toBe(0)
-    expect(scene3TextOpacity(1)).toBe(1)
+    expect(scene3TextOpacity(startOf4)).toBe(1)
     expect(floorLabelOpacity(at2(0.9))).toBe(0)
-    expect(floorLabelOpacity(1)).toBe(1)
+    expect(floorLabelOpacity(startOf4)).toBe(1)
   })
 
   it('장면 2: 앉아 있다가 리프트 안까지 간다', () => {
@@ -65,15 +70,15 @@ describe('이야기 시간표', () => {
     expect(walkGoalAt(at3(0.05))).toBeCloseTo(HERO_STOPS.staffLift, 5)
     const mid = walkGoalAt(at3(0.4)) as number
     expect(mid).toBeGreaterThan(HERO_STOPS.staffLift)
-    expect(mid).toBeLessThan(1)
-    expect(walkGoalAt(1)).toBe(1)
+    expect(mid).toBeLessThan(HERO_STOPS.chiefFront)
+    expect(walkGoalAt(startOf4)).toBeCloseTo(HERO_STOPS.chiefFront, 5)
   })
 
   it('카메라는 책상 앞 → 층 전체 → 건물 전체로 점점 물러난다', () => {
     for (const aspect of [1.6, 0.46]) {
       const desk = cameraAt(0, aspect)
       const floor = cameraAt(startOf3, aspect)
-      const building = cameraAt(1, aspect)
+      const building = cameraAt(startOf4, aspect)
       expect(dist(floor)).toBeGreaterThan(dist(desk) * 3)
       expect(dist(building)).toBeGreaterThan(dist(floor))
       expect(cameraAt(startOf2, aspect)).toEqual(desk)
@@ -82,6 +87,7 @@ describe('이야기 시간표', () => {
 
   it('세로 화면과 가로 화면은 카메라가 다르다', () => {
     expect(cameraAt(0, 0.5)).not.toEqual(cameraAt(0, 1.6))
+    expect(cameraAt(startOf4, 0.5)).not.toEqual(cameraAt(startOf4, 1.6))
     expect(cameraAt(1, 0.5)).not.toEqual(cameraAt(1, 1.6))
   })
 
@@ -89,6 +95,60 @@ describe('이야기 시간표', () => {
     expect(snapAt(0)).toBe(0)
     expect(snapAt(startOf2 + 0.01)).toBe(0)
     expect(snapAt(at2(0.3))).toBeCloseTo(startOf3, 5)
-    expect(snapAt(at3(0.3))).toBe(1)
+  })
+})
+
+describe('장면 4: 건물 네 채', () => {
+  const startOf4 = (STORY.scene1 + STORY.scene2 + STORY.scene3) / STORY.total
+  const at4 = (t: number) => startOf4 + (1 - startOf4) * t
+
+  it('장면 4가 마지막 장면이다', () => {
+    expect(sceneAt(startOf4 + 0.0001).scene).toBe(4)
+    expect(sceneAt(1)).toEqual({ scene: 4, t: 1 })
+  })
+
+  it('장면 3 글과 층 이름표는 장면 4가 시작되면 사라지고, 장면 4 글이 나타난다', () => {
+    expect(scene3TextOpacity(startOf4)).toBe(1)
+    expect(scene3TextOpacity(at4(0.2))).toBe(0)
+    expect(floorLabelOpacity(at4(0.2))).toBe(0)
+    expect(scene4TextOpacity(startOf4)).toBe(0)
+    expect(scene4TextOpacity(1)).toBe(1)
+  })
+
+  it('건물 겉벽이 바닥부터 올라와 층들을 덮는다', () => {
+    expect(shellRiseAt(startOf4)).toBe(0)
+    expect(shellRiseAt(at4(0.15))).toBeGreaterThan(0)
+    expect(shellRiseAt(at4(0.4))).toBe(1)
+  })
+
+  it('주인공은 장면 3 끝에 1층 앞에 있고, 장면 4에서 밖으로 걸어 나온다', () => {
+    expect(walkGoalAt(startOf4)).toBeCloseTo(HERO_STOPS.chiefFront, 5)
+    expect(walkGoalAt(1)).toBe(1)
+  })
+
+  it('건물 이름표는 하나씩 차례로 나타난다', () => {
+    const names = ['claude', 'company', 'site', 'plant'] as const
+    expect(names.map((n) => buildingLabelOpacity(n, startOf4))).toEqual([0, 0, 0, 0])
+    expect(names.map((n) => buildingLabelOpacity(n, 1))).toEqual([1, 1, 1, 1])
+    const mid = names.map((n) => buildingLabelOpacity(n, at4(0.55)))
+    for (let i = 1; i < mid.length; i++) expect(mid[i]).toBeLessThanOrEqual(mid[i - 1])
+  })
+
+  it('공사장은 층이 1층에서 3층까지 올라가고, 발전소 연기는 짙어진다', () => {
+    expect(siteFloorsAt(startOf4)).toBe(1)
+    expect(siteFloorsAt(1)).toBe(3)
+    expect(smokeAt(startOf4)).toBe(0)
+    expect(smokeAt(1)).toBe(1)
+  })
+
+  it('카메라는 건물 하나에서 도시 전체로 더 물러난다', () => {
+    for (const aspect of [1.6, 0.46]) {
+      expect(dist(cameraAt(1, aspect))).toBeGreaterThan(dist(cameraAt(startOf4, aspect)))
+    }
+  })
+
+  it('움직임 줄이기: 장면 3에 들어서면 장면 3 끝, 장면 4에 들어서면 맨 끝', () => {
+    expect(snapAt(at3(0.3))).toBeCloseTo(startOf4, 5)
+    expect(snapAt(at4(0.3))).toBe(1)
   })
 })

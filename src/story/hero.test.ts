@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { STOREY } from '../ovice/scene/building/shellSpec'
+import { GROUND_Y } from './city'
 import { createHero, HERO_PATH, HERO_STOPS, heroHidden, liftDoorsWanted, stepHero } from './hero'
 
 const run = (state: ReturnType<typeof createHero>, goal: 'seated' | number, seconds: number, still = false) => {
@@ -49,9 +50,16 @@ describe('주인공 리프트 타기', () => {
     run(hero, HERO_STOPS.staffLift, 15)
     expect(heroHidden(hero.distance)).toBe(false)
     expect(heroHidden((HERO_STOPS.staffLift + HERO_STOPS.chiefLift) / 2 * HERO_PATH.length)).toBe(true)
-    const out = run(hero, 1, 15)
+    const out = run(hero, HERO_STOPS.chiefFront, 15)
     expect(heroHidden(hero.distance)).toBe(false)
     expect(out.position[1]).toBeCloseTo(-STOREY, 5)
+  })
+
+  it('장면 4: 1층 앞에서 건물 밖 땅으로 걸어 나간다', () => {
+    const hero = createHero()
+    const out = run(hero, 1, 25)
+    expect(out.position[1]).toBeCloseTo(GROUND_Y, 5)
+    expect(out.position[2]).toBeGreaterThan(6)
   })
 
   it('리프트 문: 다가가면 직원층 문이 열리고, 내릴 때 1층 문이 열린다', () => {
