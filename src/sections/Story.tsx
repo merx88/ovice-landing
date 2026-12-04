@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { lazy, Suspense, useEffect, useRef, type CSSProperties } from 'react'
 import type { Content, StoryText } from '../content'
 import { progress } from '../story/progress'
-import { heroTextOpacity, scene2TextOpacity, scene3TextOpacity, scene4TextOpacity, snapAt, STORY } from '../story/timeline'
+import { heroTextOpacity, scene2TextOpacity, scene3TextOpacity, scene4TextOpacity, scene5TextOpacity, snapAt, STORY } from '../story/timeline'
 import { useReducedMotion } from '../useReducedMotion'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -17,7 +17,23 @@ function Lines({ text, className }: { text: string; className?: string }) {
   return <span className={`whitespace-pre-line ${className ?? ''}`}>{text}</span>
 }
 
-function SceneText({ text, layerRef, id }: { text: StoryText; layerRef: React.Ref<HTMLDivElement>; id: string }) {
+/** 내려받기 자리: 앱이 아직 안 나와서 누를 수 없는 "곧 나와요"와 지원 운영체제. */
+function ComingSoon({ cta, platform }: { cta: string; platform: string }) {
+  return (
+    <div className="mt-7 flex items-center gap-3">
+      <button
+        type="button"
+        aria-disabled="true"
+        className="inline-flex min-h-12 cursor-default items-center rounded-full bg-accent px-6 text-[16px] font-semibold text-accent-ink"
+      >
+        {cta}
+      </button>
+      <span className="text-sm text-ink-soft">{platform}</span>
+    </div>
+  )
+}
+
+function SceneText({ text, layerRef, id, children }: { text: StoryText; layerRef: React.Ref<HTMLDivElement>; id: string; children?: React.ReactNode }) {
   return (
     <div ref={layerRef} className="pointer-events-none absolute inset-0 opacity-0" style={{ willChange: 'opacity' } as CSSProperties}>
       <div className="mx-auto flex h-full max-w-6xl flex-col px-5 pt-[max(env(safe-area-inset-top),2.5rem)] md:justify-center md:px-10 md:pt-0">
@@ -29,6 +45,7 @@ function SceneText({ text, layerRef, id }: { text: StoryText; layerRef: React.Re
           <p className="mt-4 text-lg leading-relaxed text-ink-soft md:text-xl">
             <Lines text={text.description} />
           </p>
+          {children}
         </div>
       </div>
     </div>
@@ -42,6 +59,7 @@ export function Story({ content }: { content: Content }) {
   const scene2Layer = useRef<HTMLDivElement>(null)
   const scene3Layer = useRef<HTMLDivElement>(null)
   const scene4Layer = useRef<HTMLDivElement>(null)
+  const scene5Layer = useRef<HTMLDivElement>(null)
   const { hero } = content
 
   // 진행률 → 글 투명도. React를 다시 그리지 않고 바로 고친다.
@@ -56,6 +74,13 @@ export function Story({ content }: { content: Content }) {
       if (scene2Layer.current) scene2Layer.current.style.opacity = String(b)
       if (scene3Layer.current) scene3Layer.current.style.opacity = String(scene3TextOpacity(p))
       if (scene4Layer.current) scene4Layer.current.style.opacity = String(scene4TextOpacity(p))
+      const e = scene5TextOpacity(p)
+      if (scene5Layer.current) {
+        scene5Layer.current.style.opacity = String(e)
+        scene5Layer.current.style.pointerEvents = e > 0.5 ? 'auto' : 'none'
+        // 안 보일 때는 화면 읽기 프로그램·키보드도 건너뛰게.
+        scene5Layer.current.inert = e < 0.5
+      }
     }
     paint(progress.getState())
     return progress.subscribe(paint)
@@ -97,16 +122,7 @@ export function Story({ content }: { content: Content }) {
                 {hero.title}
               </h1>
               <p className="mt-4 text-lg leading-relaxed whitespace-pre-line text-ink-soft md:text-xl">{hero.description}</p>
-              <div className="mt-7 flex items-center gap-3">
-                <button
-                  type="button"
-                  aria-disabled="true"
-                  className="inline-flex min-h-12 cursor-default items-center rounded-full bg-accent px-6 text-[16px] font-semibold text-accent-ink"
-                >
-                  {hero.cta}
-                </button>
-                <span className="text-sm text-ink-soft">{hero.platform}</span>
-              </div>
+              <ComingSoon cta={hero.cta} platform={hero.platform} />
             </div>
           </div>
           <p className="absolute inset-x-0 bottom-5 text-center text-sm text-ink-soft">{hero.scrollHint} ↓</p>
@@ -120,6 +136,11 @@ export function Story({ content }: { content: Content }) {
 
         {/* 장면 4 */}
         <SceneText text={content.scene4} layerRef={scene4Layer} id="scene4-title" />
+
+        {/* 장면 5: 마지막 부름 */}
+        <SceneText text={content.scene5} layerRef={scene5Layer} id="scene5-title">
+          <ComingSoon cta={hero.cta} platform={hero.platform} />
+        </SceneText>
       </div>
     </section>
   )

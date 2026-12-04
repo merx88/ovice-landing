@@ -5,9 +5,9 @@ import type { BuildingName } from './city'
 import { HERO_STOPS } from './hero'
 
 /** 장면마다 스크롤 길이(화면 높이 몇 개만큼). 장면 1은 잠깐 머문다. */
-export const STORY = { scene1: 0.5, scene2: 2.5, scene3: 2.5, scene4: 3, total: 8.5 } as const
+export const STORY = { scene1: 0.5, scene2: 2.5, scene3: 2.5, scene4: 3, scene5: 3, total: 11.5 } as const
 
-export type SceneNumber = 1 | 2 | 3 | 4
+export type SceneNumber = 1 | 2 | 3 | 4 | 5
 
 export const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
 /** a…b 사이에서 0→1로 부드럽게. */
@@ -24,7 +24,9 @@ export function sceneAt(p: number): { scene: SceneNumber; t: number } {
   if (at <= STORY.scene1 + STORY.scene2) return { scene: 2, t: (at - STORY.scene1) / STORY.scene2 }
   const to3 = STORY.scene1 + STORY.scene2
   if (at <= to3 + STORY.scene3) return { scene: 3, t: (at - to3) / STORY.scene3 }
-  return { scene: 4, t: clamp01((at - to3 - STORY.scene3) / STORY.scene4) }
+  const to4 = to3 + STORY.scene3
+  if (at <= to4 + STORY.scene4) return { scene: 4, t: (at - to4) / STORY.scene4 }
+  return { scene: 5, t: clamp01((at - to4 - STORY.scene4) / STORY.scene5) }
 }
 
 /** 장면 2 안에서의 위치(0…1). 장면 1이면 0, 장면 3이면 1. */
@@ -37,10 +39,15 @@ const t3 = (p: number) => {
   const s = sceneAt(p)
   return s.scene < 3 ? 0 : s.scene === 3 ? s.t : 1
 }
-/** 장면 4 안에서의 위치(0…1). 그 전이면 0. */
+/** 장면 4 안에서의 위치(0…1). 그 전이면 0, 그 뒤면 1. */
 const t4 = (p: number) => {
   const s = sceneAt(p)
-  return s.scene === 4 ? s.t : 0
+  return s.scene < 4 ? 0 : s.scene === 4 ? s.t : 1
+}
+/** 장면 5 안에서의 위치(0…1). 그 전이면 0. */
+const t5 = (p: number) => {
+  const s = sceneAt(p)
+  return s.scene === 5 ? s.t : 0
 }
 
 /** 움직임 줄이기: 스크롤과 함께 미끄러지지 않고, 장면에 들어서면 그 장면의 끝 모습으로. */
@@ -50,6 +57,8 @@ export function snapAt(p: number): number {
   if (at <= STORY.scene1 + IN) return 0
   if (at <= STORY.scene1 + STORY.scene2 + IN) return (STORY.scene1 + STORY.scene2) / STORY.total
   if (at <= STORY.scene1 + STORY.scene2 + STORY.scene3 + IN) return (STORY.scene1 + STORY.scene2 + STORY.scene3) / STORY.total
+  const to5 = STORY.scene1 + STORY.scene2 + STORY.scene3 + STORY.scene4
+  if (at <= to5 + IN) return to5 / STORY.total
   return 1
 }
 
@@ -65,8 +74,22 @@ export const scene3TextOpacity = (p: number) => smooth(0.35, 0.5, t3(p)) - smoot
 /** 층 이름표(2F 직원층…): 건물이 다 보일 무렵 나타나고, 겉벽이 올라오기 시작하면 사라진다. */
 export const floorLabelOpacity = (p: number) => smooth(0.3, 0.45, t3(p)) - smooth(0, 0.1, t4(p))
 
-/** 장면 4 글: 도시가 보이기 시작할 때. */
-export const scene4TextOpacity = (p: number) => smooth(0.3, 0.45, t4(p))
+/** 장면 4 글: 도시가 보이기 시작할 때 나타나고, 장면 5가 시작되면 사라진다. */
+export const scene4TextOpacity = (p: number) => smooth(0.3, 0.45, t4(p)) - smooth(0, 0.12, t5(p))
+
+/** 장면 5 글(마지막 부름): 둘레 건물이 거의 다 솟아난 뒤. */
+export const scene5TextOpacity = (p: number) => smooth(0.45, 0.6, t5(p))
+
+/** 둘레 건물 i번째가 솟아난 정도(0 없음 … 1 다 섬, 잠깐 1을 넘었다 돌아온다). 가까운 것부터. */
+export const townPopAt = (i: number, p: number) => {
+  const from = 0.08 + i * 0.03
+  const k = smooth(from, from + 0.12, t5(p))
+  // 살짝 튀어 오르듯(마지막에 1.08까지 갔다가 1로).
+  return k >= 1 ? 1 : k + Math.sin(k * Math.PI) * 0.08 * k
+}
+
+/** 길과 넓은 땅이 깔린 정도(장면 5 처음에). */
+export const roadsAt = (p: number) => smooth(0.02, 0.15, t5(p))
 
 /** Claude 건물 겉벽이 바닥에서부터 올라온 정도(0 없음 … 1 다 덮음). */
 export const shellRiseAt = (p: number) => smooth(0.03, 0.3, t4(p))
@@ -75,7 +98,7 @@ export const shellRiseAt = (p: number) => smooth(0.03, 0.3, t4(p))
 const LABEL_ORDER: Record<BuildingName, number> = { claude: 0, company: 1, site: 2, plant: 3 }
 export const buildingLabelOpacity = (name: BuildingName, p: number) => {
   const from = 0.42 + LABEL_ORDER[name] * 0.08
-  return smooth(from, from + 0.08, t4(p))
+  return smooth(from, from + 0.08, t4(p)) - smooth(0, 0.12, t5(p))
 }
 
 /** 공사장 층수: 일할수록(스크롤할수록) 1층 → 3층. */
@@ -97,7 +120,8 @@ export function walkGoalAt(p: number): 'seated' | number {
   if (s.scene === 1 || (s.scene === 2 && s.t < RISE_AT)) return 'seated'
   if (s.scene === 2) return smooth(RISE_AT, ARRIVE_AT, s.t) * HERO_STOPS.staffLift
   if (s.scene === 3) return lerp(HERO_STOPS.staffLift, HERO_STOPS.chiefFront, smooth(0.1, 0.75, s.t))
-  return lerp(HERO_STOPS.chiefFront, 1, smooth(0.08, 0.4, s.t))
+  if (s.scene === 4) return lerp(HERO_STOPS.chiefFront, 1, smooth(0.08, 0.4, s.t))
+  return 1
 }
 
 export interface CameraSpot {
@@ -112,13 +136,15 @@ export interface CameraSpot {
  * `building`은 장면 3 끝: 직원층(2F)·대표실(1F)·기억 창고(B1)가 쌓인 건물 전체를 거의 수평으로
  * (앱의 건물 보기와 같은 방향). 직원층 바닥이 높이 0이고, 아래층은 한 층(3.3m)씩 내려간다.
  */
-export const CAMERAS: Record<'wide' | 'tall', { desk: CameraSpot; floor: CameraSpot; building: CameraSpot; city: CameraSpot }> = {
+export const CAMERAS: Record<'wide' | 'tall', { desk: CameraSpot; floor: CameraSpot; building: CameraSpot; city: CameraSpot; town: CameraSpot }> = {
   wide: {
     desk: { position: [-1.7, 2.3, 5.0], target: [-6.9, 0.9, 0.2], fov: 32 },
     floor: { position: [14.0, 15.6, 27.2], target: [-1.1, 1.4, 0.3], fov: 28 },
     building: { position: [20.8, 3.0, 37.8], target: [-5.1, -2.3, 0], fov: 31 },
     // 장면 4 끝: 건물 네 채(2×2)가 다 보이게 앞 오른쪽 위에서. 왼쪽은 글 자리.
     city: { position: [54, 44, 84], target: [-9, -6, -8], fov: 38 },
+    // 장면 5 끝: 열여섯 채가 모인 도시 전체. 왼쪽은 마지막 글 자리.
+    town: { position: [96, 78, 132], target: [-20, -8, -16], fov: 38 },
   },
   tall: {
     desk: { position: [-2.9, 3.1, 6.6], target: [-5.3, 1.75, 0.6], fov: 42 },
@@ -126,6 +152,7 @@ export const CAMERAS: Record<'wide' | 'tall', { desk: CameraSpot; floor: CameraS
     floor: { position: [9.5, 32, 48], target: [1.5, 5.4, 0], fov: 40 },
     building: { position: [22, 6, 62], target: [1.5, 1.0, 0], fov: 40 },
     city: { position: [44, 100, 140], target: [12, 20, -11], fov: 35 },
+    town: { position: [70, 200, 270], target: [14, 32, -12], fov: 42 },
   },
 }
 
@@ -138,9 +165,13 @@ const between = (a: CameraSpot, b: CameraSpot, k: number): CameraSpot => ({
 export function cameraAt(p: number, aspect: number): CameraSpot {
   const set = aspect >= 1 ? CAMERAS.wide : CAMERAS.tall
   const s = sceneAt(p)
+  if (s.scene === 5) {
+    const k = smooth(0.02, 0.6, s.t)
+    return k === 0 ? set.city : between(set.city, set.town, k)
+  }
   if (s.scene === 4) {
     const k = smooth(0.1, 0.7, s.t)
-    return k === 0 ? set.building : between(set.building, set.city, k)
+    return k === 0 ? set.building : k === 1 ? set.city : between(set.building, set.city, k)
   }
   if (s.scene === 3) {
     const k = smooth(0.05, 0.6, s.t)

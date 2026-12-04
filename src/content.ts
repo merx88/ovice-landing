@@ -31,6 +31,8 @@ export interface Content {
   /** 장면 4: 건물 네 채와 각자 하는 일. */
   scene4: StoryText
   buildingNames: BuildingNames
+  /** 장면 5: 모여서 도시가 된다. 마지막 부름(곧 나와요). */
+  scene5: StoryText
   /** 일하는 캐릭터 머리 위 말풍선에 차례로 뜨는 말. */
   bubbles: readonly string[]
   /** 일어나 걸어갈 때 말풍선. */
@@ -71,9 +73,14 @@ export const CONTENT: Record<Lang, Content> = {
       site: { name: '공사장', role: '프로젝트마다 하나' },
       plant: { name: '발전소', role: '쓴 만큼 연기가 나요' },
     },
+    scene5: {
+      eyebrow: '내 Claude Code의 작은 도시',
+      title: '모이면\n도시가 돼요',
+      description: '일할수록 자라는 내 도시를\nmacOS에서 곧 만나요.',
+    },
     bubbles: ['로그인 오류 고치는 중', '테스트 돌려 보는 중', '거의 다 됐어요'],
     walkBubble: '잠깐 밖에 다녀올게요',
-    sceneLabel: 'Claude 건물. 하얀 후드티 캐릭터가 직원층 책상에서 일하다가 일어나 리프트를 타고 1층 대표실로 내려와요. 카메라가 물러나면 직원층·대표실·지하 기억 창고가 쌓인 건물이 보이고, 겉벽이 올라와 건물이 된 뒤 옆에 도구 회사·공사장·발전소가 보여요.',
+    sceneLabel: 'Claude 건물. 하얀 후드티 캐릭터가 직원층 책상에서 일하다가 일어나 리프트를 타고 1층 대표실로 내려와요. 카메라가 물러나면 직원층·대표실·지하 기억 창고가 쌓인 건물이 보이고, 겉벽이 올라와 건물이 된 뒤 옆에 도구 회사·공사장·발전소가 보이고, 둘레에 건물들이 솟아나 도시가 돼요.',
   },
   en: {
     hero: {
@@ -106,8 +113,13 @@ export const CONTENT: Record<Lang, Content> = {
       site: { name: 'Building site', role: 'One per project' },
       plant: { name: 'Power plant', role: 'Smoke shows your usage' },
     },
+    scene5: {
+      eyebrow: 'Your Claude Code, as a tiny city',
+      title: 'Together,\nthey make a city',
+      description: 'Watch your city grow as you work.\nComing soon for macOS.',
+    },
     bubbles: ['Fixing the login bug', 'Running the tests', 'Almost done'],
     walkBubble: 'Stepping out for a bit',
-    sceneLabel: 'The Claude building. A character in a white hoodie gets up from a desk on the staff floor and rides the lift down to the owner’s office. As the camera pulls back, the staff floor, the office and the memory store below are seen stacked as one building; its walls rise, and beside it stand a tool company, a building site and a power plant.',
+    sceneLabel: 'The Claude building. A character in a white hoodie gets up from a desk on the staff floor and rides the lift down to the owner’s office. As the camera pulls back, the staff floor, the office and the memory store below are seen stacked as one building; its walls rise, and beside it stand a tool company, a building site and a power plant, and more buildings rise around them into a city.',
   },
 }

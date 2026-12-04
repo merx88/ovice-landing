@@ -1,39 +1,131 @@
-// 장면 4의 도시: Claude 건물 겉모습이 층들 위로 올라와 덮이고, 카메라가 물러나면
-// 옆에 도구 회사 · 공사장 · 발전소가 보인다. 건물 모형은 앱 것(`src/ovice/scene/city/buildings`)을 키워 쓴다.
+// 장면 4·5의 도시: Claude 건물 겉모습이 층들 위로 올라와 덮이고, 카메라가 물러나면
+// 옆에 도구 회사 · 공사장 · 발전소가 보인다(장면 4). 더 물러나면 땅이 넓어지고 길이 깔리고
+// 둘레에 건물들이 솟아나 도시가 된다(장면 5). 건물 모형은 앱 것(`src/ovice/scene/city/buildings`)을 키워 쓴다.
 import { Html } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { Color, MeshStandardMaterial, SphereGeometry, type Group, type Mesh } from 'three'
 import { useStore } from 'zustand'
 import type { BuildingNames } from '../content'
+import type { GroupProps } from '@react-three/fiber'
+import type { ComponentType } from 'react'
 import { ClaudeBuilding } from '../ovice/scene/city/buildings/ClaudeBuilding'
+import { CompanyFour } from '../ovice/scene/city/buildings/CompanyFour'
+import { CompanyOne } from '../ovice/scene/city/buildings/CompanyOne'
+import { CompanyThree } from '../ovice/scene/city/buildings/CompanyThree'
 import { CompanyTwo } from '../ovice/scene/city/buildings/CompanyTwo'
 import { Office1F } from '../ovice/scene/city/buildings/Office1F'
 import { Office2F } from '../ovice/scene/city/buildings/Office2F'
 import { Office3F } from '../ovice/scene/city/buildings/Office3F'
+import { Office4FA } from '../ovice/scene/city/buildings/Office4FA'
+import { Office5F } from '../ovice/scene/city/buildings/Office5F'
+import { Office6F } from '../ovice/scene/city/buildings/Office6F'
+import { Office8F } from '../ovice/scene/city/buildings/Office8F'
 import { PowerPlant, STACK_TOP, STACKS } from '../ovice/scene/city/buildings/PowerPlant'
-import { CITY, GROUND_Y, type BuildingName, type CityBuilding } from '../story/city'
+import { TREE_GEOMETRY, TREE_KINDS } from '../ovice/scene/city/treeModels'
+import { CITY, GROUND_Y, ROADS, TOWN, TOWN_MIDDLE, TOWN_SIZE, type BuildingName, type CityBuilding, type TownModel } from '../story/city'
 import { progress } from '../story/progress'
-import { buildingLabelOpacity, sceneAt, shellRiseAt, siteFloorsAt, smokeAt } from '../story/timeline'
+import { buildingLabelOpacity, roadsAt, sceneAt, shellRiseAt, siteFloorsAt, smokeAt, townPopAt } from '../story/timeline'
 
 const spot = (name: BuildingName) => CITY.find((b) => b.name === name) as CityBuilding
 
-/** 장면 4에 들어섰는지. */
-const inScene4 = (p: number) => sceneAt(p).scene === 4
+/** 장면 4나 그 뒤인지. */
+const inScene4 = (p: number) => sceneAt(p).scene >= 4
 
-/** 땅: 건물 네 채가 다 올라서는 둥근 판, 건물마다 조금 밝은 터. */
+/** 장면 4의 땅 크기. 장면 5에서 도시 크기(`TOWN_SIZE`)까지 넓어진다. */
+const SMALL = { width: 60, depth: 56 } as const
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+
+/** 땅: 건물들이 올라서는 판, 건물마다 조금 밝은 터, 장면 5에서 넓어지며 길이 깔린다. */
 function Ground() {
+  const land = useRef<Group>(null)
+  const roads = useRef<Group>(null)
+  useFrame(() => {
+    const k = roadsAt(progress.getState().p)
+    land.current?.scale.set(lerp(1, TOWN_SIZE.width / SMALL.width, k), 1, lerp(1, TOWN_SIZE.depth / SMALL.depth, k))
+    if (roads.current) {
+      roads.current.visible = k > 0
+      roads.current.children.forEach((road, i) => road.scale.set(i < ROADS.x.length ? 1 : Math.max(k, 0.001), 1, i < ROADS.x.length ? Math.max(k, 0.001) : 1))
+    }
+  })
   return (
     <group position={[0, GROUND_Y, 0]}>
-      <mesh position={[14, -0.25, -11.5]} receiveShadow>
-        <boxGeometry args={[60, 0.5, 56]} />
-        <meshStandardMaterial color="#e6e2d8" roughness={1} />
-      </mesh>
+      <group ref={land} position={[TOWN_MIDDLE[0], -0.25, TOWN_MIDDLE[2]]}>
+        <mesh receiveShadow>
+          <boxGeometry args={[SMALL.width, 0.5, SMALL.depth]} />
+          <meshStandardMaterial color="#e6e2d8" roughness={1} />
+        </mesh>
+      </group>
+      <group ref={roads}>
+        {ROADS.x.map((x) => (
+          <mesh key={`x${x}`} position={[x, 0.03, TOWN_MIDDLE[2]]} receiveShadow>
+            <boxGeometry args={[3.4, 0.04, TOWN_SIZE.depth]} />
+            <meshStandardMaterial color="#d3cec3" roughness={1} />
+          </mesh>
+        ))}
+        {ROADS.z.map((z) => (
+          <mesh key={`z${z}`} position={[TOWN_MIDDLE[0], 0.035, z]} receiveShadow>
+            <boxGeometry args={[TOWN_SIZE.width, 0.04, 3.4]} />
+            <meshStandardMaterial color="#d3cec3" roughness={1} />
+          </mesh>
+        ))}
+      </group>
       {CITY.map((b) => (
         <mesh key={b.name} position={[b.at[0], 0.02, b.at[2]]} receiveShadow>
           <boxGeometry args={[22, 0.04, 20]} />
           <meshStandardMaterial color="#f1eee7" roughness={1} />
         </mesh>
+      ))}
+    </group>
+  )
+}
+
+const TOWN_MODELS: Record<TownModel, ComponentType<GroupProps>> = {
+  company1: CompanyOne,
+  company3: CompanyThree,
+  company4: CompanyFour,
+  office1: Office1F,
+  office2: Office2F,
+  office3: Office3F,
+  office4: Office4FA,
+  office5: Office5F,
+  office6: Office6F,
+  office8: Office8F,
+}
+
+const leaves = new MeshStandardMaterial({ vertexColors: true, roughness: 0.55 })
+/** 터 하나에 심는 나무: 터 앞 두 모서리와 뒤 한 모서리(터 가운데에서, m). */
+const TREE_SPOTS = [
+  [-9, 8],
+  [9, 8],
+  [-9, -7.5],
+] as const
+
+/** 둘레 건물 하나: 장면 5에서 터와 나무와 함께 땅에서 솟아난다. */
+function TownLot({ index }: { index: number }) {
+  const b = TOWN[index]
+  const Model = TOWN_MODELS[b.model]
+  const lot = useRef<Group>(null)
+  const building = useRef<Group>(null)
+  useFrame(() => {
+    const k = townPopAt(index, progress.getState().p)
+    if (lot.current) lot.current.visible = k > 0
+    building.current?.scale.set(b.scale, b.scale * Math.max(k, 0.001), b.scale)
+    lot.current?.children.forEach((child) => {
+      if (child !== building.current) child.scale.setScalar(Math.max(Math.min(k, 1), 0.001) * (child.userData.size ?? 1))
+    })
+  })
+  return (
+    <group ref={lot} position={b.at} visible={false}>
+      <mesh position={[0, 0.02, 0]} receiveShadow userData={{ size: 1 }}>
+        <boxGeometry args={[22, 0.04, 20]} />
+        <meshStandardMaterial color="#f1eee7" roughness={1} />
+      </mesh>
+      <group ref={building} rotation={[0, b.turn, 0]}>
+        <Model />
+      </group>
+      {TREE_SPOTS.map(([x, z], i) => (
+        <mesh key={i} position={[x, 0, z]} geometry={TREE_GEOMETRY[TREE_KINDS[(index + i) % TREE_KINDS.length]]} material={leaves} castShadow userData={{ size: 3.4 }} />
       ))}
     </group>
   )
@@ -122,7 +214,7 @@ function Label({ name, text }: { name: BuildingName; text: { name: string; role:
   )
 }
 
-/** 장면 4에서만 보이는 것들: 땅, 다른 세 건물, 연기, 이름표. Claude 겉모습은 따로(장면 4 시작부터 자람). */
+/** 장면 4부터 보이는 것들: 땅, 다른 세 건물, 연기, 이름표, (장면 5) 둘레 건물. Claude 겉모습은 따로(장면 4 시작부터 자람). */
 export function City({ names }: { names: BuildingNames }) {
   const shown = useStore(progress, (s) => inScene4(s.p))
   const town = useRef<Group>(null)
@@ -135,6 +227,9 @@ export function City({ names }: { names: BuildingNames }) {
         <Site />
         <PowerPlant position={spot('plant').at} scale={spot('plant').scale} />
         <Smoke />
+        {TOWN.map((_, i) => (
+          <TownLot key={i} index={i} />
+        ))}
       </group>
       {(['claude', 'company', 'site', 'plant'] as const).map((n) => (
         <Label key={n} name={n} text={names[n]} />
