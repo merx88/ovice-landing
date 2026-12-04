@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest'
+import { createHero, HERO_PATH, stepHero } from './hero'
+
+const run = (state: ReturnType<typeof createHero>, goal: 'seated' | number, seconds: number, still = false) => {
+  let out = stepHero(state, goal, 0, still)
+  for (let t = 0; t < seconds; t += 1 / 60) out = stepHero(state, goal, 1 / 60, still)
+  return out
+}
+
+describe('주인공 움직임', () => {
+  it('처음엔 앉아서 타자를 친다', () => {
+    const hero = createHero()
+    expect(stepHero(hero, 'seated', 1 / 60, false).clip).toBe('typing')
+  })
+
+  it('가라고 하면 먼저 일어선 뒤 걷는다', () => {
+    const hero = createHero()
+    expect(stepHero(hero, 0.5, 1 / 60, false).clip).toBe('standUp')
+    expect(run(hero, 0.5, 1.2).clip).toBe('walk')
+  })
+
+  it('목표에 닿으면 멈춰 서 있다', () => {
+    const hero = createHero()
+    const out = run(hero, 0.2, 12)
+    expect(out.clip).toBe('standIdle')
+    expect(hero.distance).toBeCloseTo(HERO_PATH.length * 0.2, 1)
+  })
+
+  it('다시 앉으라고 하면 자리로 돌아가 앉는다', () => {
+    const hero = createHero()
+    run(hero, 0.2, 12)
+    const out = run(hero, 'seated', 12)
+    expect(out.clip).toBe('typing')
+    expect(hero.mode).toBe('seated')
+  })
+
+  it('움직임 줄이기면 걷지 않고 바로 그 자리에 있다', () => {
+    const hero = createHero()
+    const out = stepHero(hero, 1, 1 / 60, true)
+    expect(out.clip).toBe('standIdle')
+    expect(hero.distance).toBe(HERO_PATH.length)
+  })
+})
