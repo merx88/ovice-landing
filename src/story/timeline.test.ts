@@ -1,57 +1,94 @@
 import { describe, expect, it } from 'vitest'
-import { cameraAt, heroTextOpacity, liftOpenAt, sceneAt, scene2TextOpacity, STORY, walkGoalAt } from './timeline'
+import { HERO_STOPS } from './hero'
+import {
+  cameraAt,
+  floorLabelOpacity,
+  heroTextOpacity,
+  sceneAt,
+  scene2TextOpacity,
+  scene3TextOpacity,
+  snapAt,
+  STORY,
+  walkGoalAt,
+} from './timeline'
 
 const startOf2 = STORY.scene1 / STORY.total
+const startOf3 = (STORY.scene1 + STORY.scene2) / STORY.total
+/** 장면 n 안에서 t 지점의 진행률. */
+const at2 = (t: number) => startOf2 + (startOf3 - startOf2) * t
+const at3 = (t: number) => startOf3 + (1 - startOf3) * t
+const dist = (c: ReturnType<typeof cameraAt>) => Math.hypot(c.position[0] - c.target[0], c.position[1] - c.target[1], c.position[2] - c.target[2])
 
 describe('이야기 시간표', () => {
-  it('맨 위는 장면 1, 끝은 장면 2의 끝', () => {
+  it('맨 위는 장면 1, 가운데는 장면 2, 끝은 장면 3의 끝', () => {
     expect(sceneAt(0)).toEqual({ scene: 1, t: 0 })
-    expect(sceneAt(1)).toEqual({ scene: 2, t: 1 })
     expect(sceneAt(startOf2 + 0.0001).scene).toBe(2)
+    expect(sceneAt(startOf3 + 0.0001).scene).toBe(3)
+    expect(sceneAt(1)).toEqual({ scene: 3, t: 1 })
   })
 
   it('범위 밖 값은 양 끝으로 붙는다', () => {
     expect(sceneAt(-1)).toEqual({ scene: 1, t: 0 })
-    expect(sceneAt(2)).toEqual({ scene: 2, t: 1 })
+    expect(sceneAt(2)).toEqual({ scene: 3, t: 1 })
   })
 
   it('첫 화면 글은 장면 1 동안 보이고, 장면 2가 시작되면 사라진다', () => {
     expect(heroTextOpacity(0)).toBe(1)
     expect(heroTextOpacity(startOf2)).toBe(1)
-    expect(heroTextOpacity(1)).toBe(0)
+    expect(heroTextOpacity(startOf3)).toBe(0)
   })
 
-  it('장면 2 글은 처음엔 없고, 걸어가는 중간부터 보인다', () => {
-    expect(scene2TextOpacity(0)).toBe(0)
+  it('장면 2 글은 걸어가는 중간부터 보이고, 장면 3이 시작되면 사라진다', () => {
     expect(scene2TextOpacity(startOf2)).toBe(0)
-    expect(scene2TextOpacity(1)).toBe(1)
+    expect(scene2TextOpacity(startOf3)).toBe(1)
+    expect(scene2TextOpacity(at3(0.2))).toBe(0)
+    expect(scene2TextOpacity(1)).toBe(0)
   })
 
-  it('캐릭터는 장면 2 초반까지 앉아 있고, 그 뒤 길을 따라 끝까지 간다', () => {
+  it('장면 3 글과 층 이름표는 장면 3에서만 보인다', () => {
+    expect(scene3TextOpacity(startOf3)).toBe(0)
+    expect(scene3TextOpacity(1)).toBe(1)
+    expect(floorLabelOpacity(at2(0.9))).toBe(0)
+    expect(floorLabelOpacity(1)).toBe(1)
+  })
+
+  it('장면 2: 앉아 있다가 리프트 안까지 간다', () => {
     expect(walkGoalAt(0)).toBe('seated')
     expect(walkGoalAt(startOf2)).toBe('seated')
-    const mid = walkGoalAt(startOf2 + (1 - startOf2) * 0.45)
-    expect(typeof mid).toBe('number')
-    expect(mid as number).toBeGreaterThan(0)
-    expect(mid as number).toBeLessThan(1)
+    const mid = walkGoalAt(at2(0.45)) as number
+    expect(mid).toBeGreaterThan(0)
+    expect(mid).toBeLessThan(HERO_STOPS.staffLift)
+    expect(walkGoalAt(startOf3)).toBeCloseTo(HERO_STOPS.staffLift, 5)
+  })
+
+  it('장면 3: 리프트로 내려가 1층 앞까지 걸어 나온다', () => {
+    expect(walkGoalAt(at3(0.05))).toBeCloseTo(HERO_STOPS.staffLift, 5)
+    const mid = walkGoalAt(at3(0.4)) as number
+    expect(mid).toBeGreaterThan(HERO_STOPS.staffLift)
+    expect(mid).toBeLessThan(1)
     expect(walkGoalAt(1)).toBe(1)
   })
 
-  it('리프트 문은 끝 무렵에만 열린다', () => {
-    expect(liftOpenAt(0)).toBe(0)
-    expect(liftOpenAt(startOf2 + (1 - startOf2) * 0.3)).toBe(0)
-    expect(liftOpenAt(1)).toBe(1)
-  })
-
-  it('카메라는 장면 1 자리에서 층 전체가 보이는 자리로 물러난다', () => {
-    const near = cameraAt(0, 1.6)
-    const far = cameraAt(1, 1.6)
-    const dist = (c: typeof near) => Math.hypot(c.position[0] - c.target[0], c.position[1] - c.target[1], c.position[2] - c.target[2])
-    expect(dist(far)).toBeGreaterThan(dist(near) * 3)
-    expect(cameraAt(startOf2, 1.6)).toEqual(near)
+  it('카메라는 책상 앞 → 층 전체 → 건물 전체로 점점 물러난다', () => {
+    for (const aspect of [1.6, 0.46]) {
+      const desk = cameraAt(0, aspect)
+      const floor = cameraAt(startOf3, aspect)
+      const building = cameraAt(1, aspect)
+      expect(dist(floor)).toBeGreaterThan(dist(desk) * 3)
+      expect(dist(building)).toBeGreaterThan(dist(floor))
+      expect(cameraAt(startOf2, aspect)).toEqual(desk)
+    }
   })
 
   it('세로 화면과 가로 화면은 카메라가 다르다', () => {
     expect(cameraAt(0, 0.5)).not.toEqual(cameraAt(0, 1.6))
+    expect(cameraAt(1, 0.5)).not.toEqual(cameraAt(1, 1.6))
+  })
+
+  it('움직임 줄이기: 장면에 들어서면 그 장면의 끝 모습으로 바로 넘어간다', () => {
+    expect(snapAt(0)).toBe(0)
+    expect(snapAt(startOf2 + 0.01)).toBe(0)
+    expect(snapAt(at2(0.3))).toBeCloseTo(startOf3, 5)
+    expect(snapAt(at3(0.3))).toBe(1)
   })
 })

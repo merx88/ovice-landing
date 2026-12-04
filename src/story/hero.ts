@@ -4,7 +4,7 @@
 import type { ClipName } from '../ovice/character/clips'
 import { WALK_SPEED } from '../ovice/character/clips/walk'
 import { measurePath, roundCorners, samplePath, type PathSample } from '../ovice/character/path'
-import { LIFT_DOOR, LIFT_SPOT } from '../ovice/scene/building/shellSpec'
+import { LIFT_DOOR, LIFT_SPOT, STOREY } from '../ovice/scene/building/shellSpec'
 import { STAFF_FLOOR } from '../ovice/scene/floors/staff'
 import type { Vec3 } from '../ovice/scene/layout'
 
@@ -14,17 +14,43 @@ if (!seat?.from) throw new Error('주인공 자리를 찾을 수 없어요')
 /** 앉은 자리(엉덩이)와, 일어서면 서는 자리(의자 옆). */
 export const HERO_SEAT = { at: seat.at, facing: seat.facing, from: seat.from }
 
-/** 의자 옆 → 책상 줄 사이 통로 → 오른쪽 끝 → 리프트 앞 → 리프트 안. */
+/** 직원층: 의자 옆 → 책상 줄 사이 통로 → 오른쪽 끝 → 리프트 앞 → 리프트 안. */
 const AISLE_Z = -0.8
-const WAYPOINTS: Vec3[] = [
-  seat.from,
-  [seat.from[0], 0, AISLE_Z],
-  [6.2, 0, AISLE_Z],
-  [7.9, 0, -1.9],
-  LIFT_DOOR,
-  LIFT_SPOT.position,
-]
-export const HERO_PATH = measurePath(roundCorners(WAYPOINTS, 0.5))
+const STAFF_WAY = roundCorners(
+  [seat.from, [seat.from[0], 0, AISLE_Z], [6.2, 0, AISLE_Z], [7.9, 0, -1.9], LIFT_DOOR, LIFT_SPOT.position],
+  0.5,
+)
+/** 1층(대표실, 한 층 아래): 리프트 안 → 리프트 앞 → 방 앞쪽 가장자리로 걸어 나온다. */
+const down = (p: Vec3): Vec3 => [p[0], p[1] - STOREY, p[2]]
+const CHIEF_WAY = roundCorners([down(LIFT_SPOT.position), down(LIFT_DOOR), [5.6, -STOREY, 0.6], [3.4, -STOREY, 3.2]], 0.5)
+/** 길 하나로 잇는다: 리프트 안에서 곧장 아래로 내려가는 한 토막이 사이에 낀다. */
+export const HERO_PATH = measurePath([...STAFF_WAY, ...CHIEF_WAY])
+
+const lengthOf = (points: readonly Vec3[]) => measurePath(points).length
+/** 길 위 멈춤 자리(전체의 몇 %): 직원층 리프트 안, 1층 리프트 안. */
+export const HERO_STOPS = {
+  staffLift: lengthOf(STAFF_WAY) / HERO_PATH.length,
+  chiefLift: (lengthOf(STAFF_WAY) + STOREY) / HERO_PATH.length,
+} as const
+/** 리프트 문에서 리프트 안까지 거리. */
+const DOOR_TO_SPOT = Math.abs(LIFT_DOOR[2] - LIFT_SPOT.position[2])
+
+/** 리프트 안(내려가는 중)이면 숨긴다. */
+export function heroHidden(distance: number): boolean {
+  const L = HERO_PATH.length
+  return distance > HERO_STOPS.staffLift * L + 0.05 && distance < HERO_STOPS.chiefLift * L - 0.05
+}
+
+/** 주인공이 길 위 어디 있느냐에 따라 열려 있어야 할 리프트 문(0 닫힘, 1 열림). */
+export function liftDoorsWanted(distance: number): { staff: 0 | 1; chief: 0 | 1 } {
+  const L = HERO_PATH.length
+  const staffIn = HERO_STOPS.staffLift * L
+  const chiefIn = HERO_STOPS.chiefLift * L
+  return {
+    staff: distance > staffIn - DOOR_TO_SPOT - 2.2 && distance < staffIn + 0.3 ? 1 : 0,
+    chief: distance > chiefIn - 0.6 && distance < chiefIn + DOOR_TO_SPOT + 1.4 ? 1 : 0,
+  }
+}
 
 /** 일어서기·앉기 동작 길이(초)와, 그중 몸이 의자에서 옆으로 옮겨 가는 시간. */
 const SETTLE_CLIP = 0.9

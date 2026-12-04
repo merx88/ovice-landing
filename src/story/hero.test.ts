@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createHero, HERO_PATH, stepHero } from './hero'
+import { STOREY } from '../ovice/scene/building/shellSpec'
+import { createHero, HERO_PATH, HERO_STOPS, heroHidden, liftDoorsWanted, stepHero } from './hero'
 
 const run = (state: ReturnType<typeof createHero>, goal: 'seated' | number, seconds: number, still = false) => {
   let out = stepHero(state, goal, 0, still)
@@ -39,5 +40,25 @@ describe('주인공 움직임', () => {
     const out = stepHero(hero, 1, 1 / 60, true)
     expect(out.clip).toBe('standIdle')
     expect(hero.distance).toBe(HERO_PATH.length)
+  })
+})
+
+describe('주인공 리프트 타기', () => {
+  it('리프트 안에서는 숨고, 아래층에 내리면 다시 보인다', () => {
+    const hero = createHero()
+    run(hero, HERO_STOPS.staffLift, 15)
+    expect(heroHidden(hero.distance)).toBe(false)
+    expect(heroHidden((HERO_STOPS.staffLift + HERO_STOPS.chiefLift) / 2 * HERO_PATH.length)).toBe(true)
+    const out = run(hero, 1, 15)
+    expect(heroHidden(hero.distance)).toBe(false)
+    expect(out.position[1]).toBeCloseTo(-STOREY, 5)
+  })
+
+  it('리프트 문: 다가가면 직원층 문이 열리고, 내릴 때 1층 문이 열린다', () => {
+    const L = HERO_PATH.length
+    expect(liftDoorsWanted(0)).toEqual({ staff: 0, chief: 0 })
+    expect(liftDoorsWanted(HERO_STOPS.staffLift * L).staff).toBe(1)
+    expect(liftDoorsWanted(HERO_STOPS.chiefLift * L).chief).toBe(1)
+    expect(liftDoorsWanted(L)).toEqual({ staff: 0, chief: 0 })
   })
 })

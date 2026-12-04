@@ -1,22 +1,35 @@
-// 이야기의 3D: Claude 건물 직원층. 스크롤 진행률을 매 프레임 읽어
-// 카메라를 옮기고(장면 1 책상 앞 → 장면 2 층 전체), 주인공을 움직인다(일하기 → 일어나 리프트로).
+// 이야기의 3D: Claude 건물. 스크롤 진행률을 매 프레임 읽어 카메라를 옮기고
+// (장면 1 책상 앞 → 장면 2 직원층 전체 → 장면 3 건물 전체), 주인공을 움직인다
+// (일하기 → 일어나 리프트로 → 1층으로 내려가 앞으로 걸어 나오기).
 // 3D 재료는 ovice 앱에서 그대로 가져온 것(`src/ovice/`)을 쓰고, 여기서는 놓고 움직이기만 한다.
 import { Html } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { NeutralToneMapping, type Group } from 'three'
 import { useStore } from 'zustand'
+import { createStore } from 'zustand/vanilla'
 import { Character, type CharacterPlacement } from '../ovice/character/Character'
 import type { ClipName } from '../ovice/character/clips'
 import type { OutfitName } from '../ovice/character/outfits'
 import { Lighting } from '../ovice/scene/Lighting'
 import { FloorBody } from '../ovice/scene/building/Floor'
 import { FloorContent } from '../ovice/scene/building/FloorScene'
+import type { FloorPlan } from '../ovice/scene/building/plan'
+import { ROOM, STOREY } from '../ovice/scene/building/shellSpec'
+import { CHIEF_FLOOR } from '../ovice/scene/floors/chief'
+import { MEMORY_FLOOR } from '../ovice/scene/floors/memory'
 import { STAFF_FLOOR } from '../ovice/scene/floors/staff'
 import type { Vec3 } from '../ovice/scene/layout'
-import { createHero, HERO_PATH, stepHero } from '../story/hero'
+import type { FloorNames } from '../content'
+import { createHero, HERO_PATH, HERO_STOPS, heroHidden, liftDoorsWanted, stepHero } from '../story/hero'
 import { progress } from '../story/progress'
-import { cameraAt, liftOpenAt, walkGoalAt, type CameraSpot } from '../story/timeline'
+import { cameraAt, floorLabelOpacity, sceneAt, walkGoalAt, type CameraSpot } from '../story/timeline'
+
+/** 리프트 문 열린 정도(0…1). 주인공이 움직이며 정하고, 층이 읽어 그린다. */
+const liftDoors = createStore<{ staff: number; chief: number }>(() => ({ staff: 0, chief: 0 }))
+/** 문이 열리고 닫히는 빠르기(1초에 몇 배). */
+const DOOR_RATE = 2.5
+const toward = (from: number, to: number, step: number) => (Math.abs(to - from) <= step ? to : from + Math.sign(to - from) * step)
 
 /** 같은 층에서 같이 일하는 직원들: 대화 하나에 직원 한 명. */
 const OTHERS: readonly { desk: string; clip: ClipName; outfit: OutfitName }[] = [
@@ -112,6 +125,8 @@ function Hero({ bubbles, walkBubble }: { bubbles: readonly string[]; walkBubble:
   const [mode, setMode] = useState(hero.mode)
   /** 리프트 가까이 가면 말풍선을 내린다(리프트에 타는 중, 그리고 화면 끝에서 잘리지 않게). */
   const [nearLift, setNearLift] = useState(false)
+  /** 리프트 안에서 내려가는 동안은 숨는다. */
+  const [hidden, setHidden] = useState(false)
 
   useFrame((_, dt) => {
     const frame = stepHero(hero, walkGoalAt(progress.getState().p), Math.min(dt, 0.1), still)
@@ -124,37 +139,93 @@ function Hero({ bubbles, walkBubble }: { bubbles: readonly string[]; walkBubble:
     const speed = Math.round(frame.clipSpeed * 10) / 10
     if (speed !== clipSpeed) setClipSpeed(speed)
     if (hero.mode !== mode) setMode(hero.mode)
-    const near = hero.distance > HERO_PATH.length * 0.8
+    const near = hero.mode === 'moving' && hero.distance > HERO_STOPS.staffLift * HERO_PATH.length - 1.5
     if (near !== nearLift) setNearLift(near)
+    const hide = heroHidden(hero.distance)
+    if (hide !== hidden) setHidden(hide)
+    // 리프트 문: 주인공이 있는 곳에 맞춰 천천히 열고 닫는다.
+    const want = liftDoorsWanted(hero.mode === 'moving' ? hero.distance : 0)
+    const doors = liftDoors.getState()
+    const step = still ? 1 : Math.min(dt, 0.1) * DOOR_RATE
+    const staff = toward(doors.staff, want.staff, step)
+    const chief = toward(doors.chief, want.chief, step)
+    if (staff !== doors.staff || chief !== doors.chief) {
+      liftDoors.setState({ staff, chief })
+      invalidate()
+    }
     // 가만히 앉아 타자 치는 중이 아니면 계속 그린다(걷기·일어서기·앉기).
     if (frame.clip !== 'typing' && frame.clip !== 'standIdle') invalidate()
   }, -1)
 
   return (
     <>
-      <Character clip={clip} clipSpeed={clipSpeed} placement={placement} lookTarget={null} ownsCup badge="hidden" holdingFile={false} onClipFinished={() => {}} />
+      <group visible={!hidden}>
+        <Character clip={clip} clipSpeed={clipSpeed} placement={placement} lookTarget={null} ownsCup badge="hidden" holdingFile={false} onClipFinished={() => {}} />
+      </group>
       <group ref={bubbleAt}>{nearLift ? null : <Bubble lines={bubbles} walking={mode === 'seated' ? null : walkBubble} still={still} />}</group>
     </>
   )
 }
 
-/** 직원층 바닥·벽·가구와 리프트. 리프트 문은 진행률을 따라 열린다. */
-function Floor() {
-  const open = useStore(progress, (s) => Math.round(liftOpenAt(s.p) * 20) / 20)
+/** 한 층: 바닥·벽·가구와 리프트. 리프트 문은 주인공을 따라 열린다. */
+function Floor({ plan, storey, door }: { plan: FloorPlan; storey: number; door?: 'staff' | 'chief' }) {
+  const open = useStore(liftDoors, (s) => (door ? Math.round(s[door] * 20) / 20 : 0))
   return (
-    <FloorBody tint={STAFF_FLOOR.tint} glass={STAFF_FLOOR.glass} liftOpen={open}>
-      <FloorContent plan={STAFF_FLOOR} />
-    </FloorBody>
+    <group position={[0, storey * STOREY, 0]}>
+      <FloorBody tint={plan.tint} glass={plan.glass} liftOpen={open}>
+        <FloorContent plan={plan} />
+      </FloorBody>
+    </group>
+  )
+}
+
+/** 층 이름표: 각 층 바닥 왼쪽 앞 모서리 위에(바깥에 두면 넓은 화면은 글과, 좁은 화면은 화면 끝과 부딪힌다). 장면 3에서 건물이 다 보일 무렵 나타난다. */
+function FloorLabel({ text, storey }: { text: string; storey: number }) {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const paint = ({ p }: { p: number }) => {
+      if (box.current) box.current.style.opacity = String(floorLabelOpacity(p))
+    }
+    paint(progress.getState())
+    return progress.subscribe(paint)
+  }, [])
+  return (
+    <Html position={[-ROOM.width / 2 + 0.25, storey * STOREY + 0.1, ROOM.depth / 2 - 0.1]} zIndexRange={[5, 0]} style={{ pointerEvents: 'none', transform: 'translateY(-130%)' }}>
+      <div ref={box} className="rounded-full bg-bubble px-3 py-1 text-[13px] font-semibold whitespace-nowrap text-ink opacity-0 shadow-[0_4px_14px_rgba(0,0,0,0.10)] md:text-[15px]">
+        {text}
+      </div>
+    </Html>
+  )
+}
+
+/** Claude 건물: 직원층(2F, 높이 0) 아래로 대표실(1F)·기억 창고(B1). 아래층은 장면 2 끝 무렵부터 그린다. */
+function Building({ floorNames }: { floorNames: FloorNames }) {
+  const below = useStore(progress, (s) => {
+    const at = sceneAt(s.p)
+    return at.scene === 3 || (at.scene === 2 && at.t > 0.5)
+  })
+  return (
+    <>
+      <Floor plan={STAFF_FLOOR} storey={0} door="staff" />
+      <group visible={below}>
+        <Floor plan={CHIEF_FLOOR} storey={-1} door="chief" />
+        <Floor plan={MEMORY_FLOOR} storey={-2} />
+      </group>
+      <FloorLabel text={floorNames.staff} storey={0} />
+      <FloorLabel text={floorNames.chief} storey={-1} />
+      <FloorLabel text={floorNames.memory} storey={-2} />
+    </>
   )
 }
 
 export interface OfficeSceneProps {
   bubbles: readonly string[]
   walkBubble: string
+  floorNames: FloorNames
   label: string
 }
 
-export function OfficeScene({ bubbles, walkBubble, label }: OfficeSceneProps) {
+export function OfficeScene({ bubbles, walkBubble, floorNames, label }: OfficeSceneProps) {
   return (
     <Canvas
       shadows
@@ -168,7 +239,7 @@ export function OfficeScene({ bubbles, walkBubble, label }: OfficeSceneProps) {
       <StoryCamera />
       <Suspense fallback={null}>
         <Lighting />
-        <Floor />
+        <Building floorNames={floorNames} />
         <Hero bubbles={bubbles} walkBubble={walkBubble} />
         {OTHERS.map((o) => (
           <Desk key={o.desk} {...o} />

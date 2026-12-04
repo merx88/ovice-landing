@@ -7,6 +7,13 @@ export interface StoryText {
   description: string
 }
 
+/** 장면 3 층 이름표. */
+export interface FloorNames {
+  staff: string
+  chief: string
+  memory: string
+}
+
 export interface Content {
   hero: StoryText & {
     cta: string
@@ -15,6 +22,9 @@ export interface Content {
   }
   /** 장면 2: 일어나 리프트로 가는 동안, 층 전체가 보일 때. */
   scene2: StoryText
+  /** 장면 3: 1층으로 내려와 밖에서 보니, 방금 있던 곳이 큰 건물의 한 층이었다. */
+  scene3: StoryText
+  floorNames: FloorNames
   /** 일하는 캐릭터 머리 위 말풍선에 차례로 뜨는 말. */
   bubbles: readonly string[]
   /** 일어나 걸어갈 때 말풍선. */
@@ -38,9 +48,15 @@ export const CONTENT: Record<Lang, Content> = {
       title: '대화 하나에\n직원 한 명',
       description: 'Claude Code와 대화를 하나 열 때마다\n직원이 한 명 책상에 앉아 그 일을 해요.',
     },
+    scene3: {
+      eyebrow: 'Claude 건물',
+      title: '알고 보니\n큰 건물',
+      description: '직원층 아래엔 내 자리인 대표실,\n지하엔 직원들의 기억 창고가 있어요.',
+    },
+    floorNames: { staff: '2F 직원층', chief: '1F 대표실', memory: 'B1 기억 창고' },
     bubbles: ['로그인 오류 고치는 중', '테스트 돌려 보는 중', '거의 다 됐어요'],
     walkBubble: '잠깐 밖에 다녀올게요',
-    sceneLabel: 'Claude 건물 직원층. 하얀 후드티 캐릭터가 책상에서 일하다가 일어나 리프트로 걸어가고, 다른 직원들은 각자 책상에서 일해요.',
+    sceneLabel: 'Claude 건물. 하얀 후드티 캐릭터가 직원층 책상에서 일하다가 일어나 리프트를 타고 1층 대표실로 내려와요. 카메라가 물러나면 직원층·대표실·지하 기억 창고가 쌓인 건물이 보여요.',
   },
   en: {
     hero: {
@@ -56,8 +72,14 @@ export const CONTENT: Record<Lang, Content> = {
       title: 'One chat,\none teammate',
       description: 'Every chat you open with Claude Code\nputs a teammate at a desk to do the work.',
     },
+    scene3: {
+      eyebrow: 'The Claude building',
+      title: 'Turns out,\nit’s a building',
+      description: 'Below the staff floor is your office,\nand underground, your team’s memory.',
+    },
+    floorNames: { staff: '2F Staff', chief: '1F Your office', memory: 'B1 Memory' },
     bubbles: ['Fixing the login bug', 'Running the tests', 'Almost done'],
     walkBubble: 'Stepping out for a bit',
-    sceneLabel: 'The staff floor of the Claude building. A character in a white hoodie gets up from a desk and walks to the lift while the others keep working.',
+    sceneLabel: 'The Claude building. A character in a white hoodie gets up from a desk on the staff floor and rides the lift down to the owner’s office. As the camera pulls back, the staff floor, the office and the memory store below are seen stacked as one building.',
   },
 }
