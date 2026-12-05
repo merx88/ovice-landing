@@ -28,6 +28,13 @@ export interface FaqContent {
   skipStory: string
 }
 
+/** 다른 언어 페이지로 가는 링크: 이름은 그 언어로 적는다(그 말을 읽는 사람이 찾을 수 있게). */
+export interface LangSwitch {
+  label: string
+  href: string
+  hreflang: Lang
+}
+
 export interface Content {
   hero: StoryText & {
     cta: string
@@ -45,6 +52,7 @@ export interface Content {
   /** 장면 5: 모여서 도시가 된다. 마지막 부름(곧 나와요). */
   scene5: StoryText
   faq: FaqContent
+  langSwitch: LangSwitch
   /** 일하는 캐릭터 머리 위 말풍선에 차례로 뜨는 말. */
   bubbles: readonly string[]
   /** 일어나 걸어갈 때 말풍선. */
@@ -124,6 +132,7 @@ export const CONTENT: Record<Lang, Content> = {
       backToTop: '맨 위로',
       skipStory: '이야기 건너뛰고 자주 묻는 질문으로',
     },
+    langSwitch: { label: 'English', href: '/en/', hreflang: 'en' },
     bubbles: ['로그인 오류 고치는 중', '테스트 돌려 보는 중', '거의 다 됐어요'],
     walkBubble: '잠깐 밖에 다녀올게요',
     sceneLabel: 'Claude 건물. 하얀 후드티 캐릭터가 직원층 책상에서 일하다가 일어나 리프트를 타고 1층 대표실로 내려와요. 카메라가 물러나면 직원층·대표실·지하 기억 창고가 쌓인 건물이 보이고, 겉벽이 올라와 건물이 된 뒤 옆에 도구 회사·공사장·발전소가 보이고, 둘레에 건물들이 솟아나 도시가 돼요.',
@@ -198,6 +207,7 @@ export const CONTENT: Record<Lang, Content> = {
       backToTop: 'Back to top',
       skipStory: 'Skip the story, go to questions',
     },
+    langSwitch: { label: '한국어', href: '/', hreflang: 'ko' },
     bubbles: ['Fixing the login bug', 'Running the tests', 'Almost done'],
     walkBubble: 'Stepping out for a bit',
     sceneLabel: 'The Claude building. A character in a white hoodie gets up from a desk on the staff floor and rides the lift down to the owner’s office. As the camera pulls back, the staff floor, the office and the memory store below are seen stacked as one building; its walls rise, and beside it stand a tool company, a building site and a power plant, and more buildings rise around them into a city.',

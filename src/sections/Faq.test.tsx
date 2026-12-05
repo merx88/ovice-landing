@@ -32,3 +32,19 @@ describe('자주 묻는 질문', () => {
     expect(footer).toHaveTextContent('macOS')
   })
 })
+
+describe('언어 바꾸기', () => {
+  it('한국어 페이지에는 영어로 가는 링크, 영어 페이지에는 한국어로 가는 링크가 있다', async () => {
+    const { App } = await import('../App')
+    const { unmount } = render(<App lang="ko" />)
+    const toEn = screen.getByRole('link', { name: CONTENT.ko.langSwitch.label })
+    expect(toEn).toHaveAttribute('href', '/en/')
+    expect(toEn).toHaveAttribute('hreflang', 'en')
+    expect(toEn).toHaveAttribute('lang', 'en')
+    unmount()
+    render(<App lang="en" />)
+    const toKo = screen.getByRole('link', { name: CONTENT.en.langSwitch.label })
+    expect(toKo).toHaveAttribute('href', '/')
+    expect(toKo).toHaveAttribute('lang', 'ko')
+  })
+})

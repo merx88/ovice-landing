@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -14,6 +15,12 @@ function vendorChunk(id: string): string | undefined {
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  build: { rollupOptions: { output: { manualChunks: vendorChunk } } },
+  build: {
+    rollupOptions: {
+      // 한국어(/)와 영어(/en/) 두 페이지. 앱 코드는 같고, 페이지의 lang으로 글을 고른다.
+      input: { ko: fileURLToPath(new URL('index.html', import.meta.url)), en: fileURLToPath(new URL('en/index.html', import.meta.url)) },
+      output: { manualChunks: vendorChunk },
+    },
+  },
   test: { include: ['src/**/*.test.{ts,tsx}'], environment: 'jsdom', setupFiles: 'src/test/setup.ts' },
 })
