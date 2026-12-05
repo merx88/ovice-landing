@@ -21,9 +21,9 @@ describe('주인공 움직임', () => {
     expect(run(hero, 0.02, 1.0).clip).toBe('walk')
   })
 
-  it('멀리 뒤처지면 뛰어서 따라잡는다', () => {
+  it('멀리 뒤처져도 뛰지 않고 걷는다', () => {
     const hero = createHero()
-    expect(run(hero, 0.5, 1.2).clip).toBe('run')
+    expect(run(hero, 0.5, 1.2).clip).toBe('walk')
   })
 
   it('목표에 닿으면 멈춰 서 있다', () => {
@@ -77,9 +77,9 @@ describe('주인공 리프트 타기', () => {
 })
 
 describe('주인공 따라잡기', () => {
-  it('스크롤을 한 번에 끝까지 내려도 몇 초 안에 따라온다(말풍선이 뒤에 남지 않게)', () => {
+  it('스크롤을 한 번에 끝까지 내려도 걸어서 결국 따라온다', () => {
     const hero = createHero()
-    run(hero, 1, 7)
+    run(hero, 1, 15)
     expect(hero.distance).toBeCloseTo(HERO_PATH.length, 1)
   })
 })
