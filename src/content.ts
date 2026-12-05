@@ -17,6 +17,17 @@ export interface FloorNames {
 /** 장면 4 건물 이름표: 이름과 하는 일 한 줄. */
 export type BuildingNames = Record<'claude' | 'company' | 'site' | 'plant', { name: string; role: string }>
 
+/** 장면 6: 자주 묻는 질문과 맨 아래. */
+export interface FaqContent {
+  title: string
+  items: readonly { question: string; answer: string }[]
+  /** 맨 아래 한 줄 소개. */
+  footerLine: string
+  backToTop: string
+  /** 키보드 사용자가 긴 이야기를 건너뛰는 링크. */
+  skipStory: string
+}
+
 export interface Content {
   hero: StoryText & {
     cta: string
@@ -33,6 +44,7 @@ export interface Content {
   buildingNames: BuildingNames
   /** 장면 5: 모여서 도시가 된다. 마지막 부름(곧 나와요). */
   scene5: StoryText
+  faq: FaqContent
   /** 일하는 캐릭터 머리 위 말풍선에 차례로 뜨는 말. */
   bubbles: readonly string[]
   /** 일어나 걸어갈 때 말풍선. */
@@ -78,6 +90,40 @@ export const CONTENT: Record<Lang, Content> = {
       title: '모이면\n도시가 돼요',
       description: '일할수록 자라는 내 도시를\nmacOS에서 곧 만나요.',
     },
+    faq: {
+      title: '자주 묻는 질문',
+      items: [
+        {
+          question: 'ovice가 뭐예요?',
+          answer:
+            '내가 쓰는 Claude Code가 하는 일을 작은 3D 도시로 보여 주는 앱이에요. 대화는 Claude 건물의 직원, 깔아 둔 도구는 회사, 프로젝트는 공사장, 사용량은 발전소 연기로 보여요.',
+        },
+        {
+          question: 'Claude를 따로 돌리나요? ovice에서 말을 거나요?',
+          answer: '아니요. 평소 쓰는 Claude Code(터미널이든 데스크톱 앱이든)를 그대로 써요. ovice는 지켜보기만 하고, 말은 Claude Code에서 보내요.',
+        },
+        {
+          question: '내 코드나 프로젝트 폴더를 건드리나요?',
+          answer: '아니요. 대화 기록과 git 기록은 읽기만 하고, 프로젝트 폴더에는 아무것도 쓰지 않아요. 화면은 내 컴퓨터 안에서 그려요.',
+        },
+        {
+          question: '쓰던 Claude Code 설정이 바뀌나요?',
+          answer:
+            '연결할 때 Claude Code 설정에 알림(훅)을 더하고 상태줄을 감싸요. 원래 상태줄은 전과 똑같이 보이고, 연결을 빼면 원래대로 돌아가요. 바꾸기 전 설정 파일도 옆에 남겨 둬요.',
+        },
+        {
+          question: '사용량은 어떻게 알아요?',
+          answer: 'Claude Code가 알려 주는 5시간·주간 사용 한도를 발전소에서 보여 줘요. 숫자를 못 받으면 내 컴퓨터의 대화 기록으로 어림하고, 그때는 "추정"이라고 적어요.',
+        },
+        {
+          question: '어디서 쓸 수 있고, 언제 나와요?',
+          answer: '처음엔 macOS만 지원해요. 지금 마무리하는 중이라 곧 나와요.',
+        },
+      ],
+      footerLine: '내 Claude Code의 작은 도시',
+      backToTop: '맨 위로',
+      skipStory: '이야기 건너뛰고 자주 묻는 질문으로',
+    },
     bubbles: ['로그인 오류 고치는 중', '테스트 돌려 보는 중', '거의 다 됐어요'],
     walkBubble: '잠깐 밖에 다녀올게요',
     sceneLabel: 'Claude 건물. 하얀 후드티 캐릭터가 직원층 책상에서 일하다가 일어나 리프트를 타고 1층 대표실로 내려와요. 카메라가 물러나면 직원층·대표실·지하 기억 창고가 쌓인 건물이 보이고, 겉벽이 올라와 건물이 된 뒤 옆에 도구 회사·공사장·발전소가 보이고, 둘레에 건물들이 솟아나 도시가 돼요.',
@@ -117,6 +163,40 @@ export const CONTENT: Record<Lang, Content> = {
       eyebrow: 'Your Claude Code, as a tiny city',
       title: 'Together,\nthey make a city',
       description: 'Watch your city grow as you work.\nComing soon for macOS.',
+    },
+    faq: {
+      title: 'Questions',
+      items: [
+        {
+          question: 'What is ovice?',
+          answer:
+            'An app that shows what your Claude Code is doing as a tiny 3D city. Each chat is a teammate in the Claude building, each tool you install is a company, each project is a building site, and your usage is the power plant’s smoke.',
+        },
+        {
+          question: 'Does it run Claude itself? Do I chat in ovice?',
+          answer: 'No. You keep using Claude Code as usual, in the terminal or the desktop app. ovice only watches; you talk to Claude Code.',
+        },
+        {
+          question: 'Does it touch my code or project folders?',
+          answer: 'No. It only reads your chat logs and git history, and never writes to your project folders. Everything is drawn on your own computer.',
+        },
+        {
+          question: 'Does it change my Claude Code settings?',
+          answer:
+            'When you connect it, it adds hooks to your Claude Code settings and wraps your status line. Your status line looks exactly the same, and disconnecting puts everything back. It also keeps a copy of your settings from before.',
+        },
+        {
+          question: 'How does it know my usage?',
+          answer: 'The power plant shows the 5-hour and weekly limits Claude Code reports. When those numbers aren’t available, it estimates from the chat logs on your computer and marks it as an estimate.',
+        },
+        {
+          question: 'Where can I use it, and when?',
+          answer: 'macOS first. We’re finishing it up, and it’s coming soon.',
+        },
+      ],
+      footerLine: 'Your Claude Code, as a tiny city',
+      backToTop: 'Back to top',
+      skipStory: 'Skip the story, go to questions',
     },
     bubbles: ['Fixing the login bug', 'Running the tests', 'Almost done'],
     walkBubble: 'Stepping out for a bit',

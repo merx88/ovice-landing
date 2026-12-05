@@ -5,6 +5,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { lazy, Suspense, useEffect, useRef, type CSSProperties } from 'react'
 import type { Content, StoryText } from '../content'
+import { ComingSoon } from './ComingSoon'
 import { progress } from '../story/progress'
 import { heroTextOpacity, scene2TextOpacity, scene3TextOpacity, scene4TextOpacity, scene5TextOpacity, snapAt, STORY } from '../story/timeline'
 import { useReducedMotion } from '../useReducedMotion'
@@ -15,22 +16,6 @@ const OfficeScene = lazy(() => import('../scene/OfficeScene').then((m) => ({ def
 
 function Lines({ text, className }: { text: string; className?: string }) {
   return <span className={`whitespace-pre-line ${className ?? ''}`}>{text}</span>
-}
-
-/** 내려받기 자리: 앱이 아직 안 나와서 누를 수 없는 "곧 나와요"와 지원 운영체제. */
-function ComingSoon({ cta, platform }: { cta: string; platform: string }) {
-  return (
-    <div className="mt-7 flex items-center gap-3">
-      <button
-        type="button"
-        aria-disabled="true"
-        className="inline-flex min-h-12 cursor-default items-center rounded-full bg-accent px-6 text-[16px] font-semibold text-accent-ink"
-      >
-        {cta}
-      </button>
-      <span className="text-sm text-ink-soft">{platform}</span>
-    </div>
-  )
 }
 
 function SceneText({ text, layerRef, id, children }: { text: StoryText; layerRef: React.Ref<HTMLDivElement>; id: string; children?: React.ReactNode }) {
