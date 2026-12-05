@@ -11,7 +11,6 @@
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "^5.3.0",
-    "@fontsource/jua": "^5.3.0",
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.18.0",
     "gsap": "^3.13.0",

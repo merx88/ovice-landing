@@ -1,19 +1,17 @@
 @import 'tailwindcss';
 @import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 @import '@fontsource-variable/fredoka';
-/* 한글 제목: 주아(둥글둥글). 한글 글자만 받아서, 영문·숫자는 Fredoka가 그린다. */
-@import '@fontsource/jua/korean.css';
 
-/* 시안 B '크림 장난감'(소유자 결정, 2026-12-06): 3D 바닥 크림색에 맞춘 따뜻한 바탕, 갈색빛 글자, 주황 강조. */
+/* 3판 첫 기초 값: 앱 3D의 색(밝은 회색 바탕, 주황)에 맞춤. 방향이 정해지면 다시 정리한다. */
 @theme {
-  --color-page: #fbf6ec;
-  --color-ink: #2a211b;
-  --color-ink-soft: #6e6157;
+  --color-page: #f4f4f6;
+  --color-ink: #17171a;
+  --color-ink-soft: #55555e;
   --color-accent: #f5570a;
   --color-accent-ink: #ffffff;
   --color-bubble: #ffffff;
   --font-sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
-  --font-display: 'Fredoka Variable', Jua, 'Pretendard Variable', system-ui, sans-serif;
+  --font-display: 'Fredoka Variable', 'Pretendard Variable', system-ui, sans-serif;
 }
 
 html {
@@ -30,9 +28,4 @@ body {
 :focus-visible {
   outline: 2px solid #2f6fed;
   outline-offset: 3px;
-}
-
-/* 주아는 굵기가 하나뿐이라, 브라우저가 억지로 두껍게 만들지 않게 한다. */
-.font-display {
-  font-synthesis: none;
 }
