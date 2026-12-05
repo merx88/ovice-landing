@@ -33,7 +33,7 @@ export function Faq({ content }: { content: Content }) {
       <footer className="border-t border-ink/10 bg-page px-5 py-10 md:px-10">
         <div className="mx-auto flex max-w-3xl flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <img src={`${import.meta.env.BASE_URL}logo-black.svg`} alt="ovice" width={2058} height={791} className="h-10 w-auto" />
+            <p className="font-display text-3xl font-semibold">ovice</p>
             <p className="mt-1 text-sm text-ink-soft">{faq.footerLine}</p>
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
