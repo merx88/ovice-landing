@@ -14,6 +14,10 @@ export function App({ lang }: { lang: Lang }) {
       >
         {content.faq.skipStory}
       </a>
+      {/* 머리글 왼쪽: 큰 주황 로고. 누르면 맨 위로. */}
+      <a href="#top" className="fixed top-4 left-4 z-40 rounded-full bg-page/80 p-1 shadow-[0_2px_10px_rgba(0,0,0,0.06)] backdrop-blur focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent md:top-6 md:left-6">
+        <img src={`${import.meta.env.BASE_URL}logo-orange.svg`} alt="ovice" width={2058} height={791} className="h-9 w-auto md:h-12" />
+      </a>
       {/* 다른 언어 페이지로: 오른쪽 위에 늘 떠 있다. 자동으로 넘기지 않고 고르게 둔다. */}
       <a
         href={other.href}
