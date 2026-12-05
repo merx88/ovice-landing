@@ -2,6 +2,7 @@
 // 스크롤을 빨리 내려도 순간이동하지 않고, 일어서기 → 걷기 → 멈추기 순서를 지킨다.
 // 거꾸로 올리면 걸어 돌아가 다시 앉는다. 순수 계산만 하고, 그리기는 하지 않는다.
 import type { ClipName } from '../ovice/character/clips'
+import { RUN_SPEED } from '../ovice/character/clips/run'
 import { WALK_SPEED } from '../ovice/character/clips/walk'
 import { measurePath, roundCorners, samplePath, type PathSample } from '../ovice/character/path'
 import { LIFT_DOOR, LIFT_SPOT, STOREY } from '../ovice/scene/building/shellSpec'
@@ -66,11 +67,13 @@ export function liftDoorsWanted(distance: number): { staff: 0 | 1; chief: 0 | 1 
 /** 일어서기·앉기 동작 길이(초)와, 그중 몸이 의자에서 옆으로 옮겨 가는 시간. */
 const SETTLE_CLIP = 0.9
 const SETTLE_MOVE = 0.3
-/** 따라가는 빠르기: 남은 거리에 비례하되 이 안에서(m/s). */
+/** 따라가는 빠르기: 남은 거리에 비례하되 이 안에서(m/s). 천천히 스크롤하면 걷는 빠르기, 확 내리면 뛰듯이 따라잡는다. */
 const CHASE_GAIN = 2.2
-const MAX_SPEED = 5.5
+const MAX_SPEED = 16
 /** 다리가 이보다 빨리 움직이면 어색하다: 걷는 동작은 이 배까지만 빠르게. */
 const MAX_LEG = 3.2
+/** 이보다 빠르면 걷지 않고 뛴다(m/s). */
+const RUN_FROM = 3.4
 const STOP_WITHIN = 0.02
 const TURN_RATE = 9
 
@@ -169,6 +172,8 @@ export function stepHero(state: HeroState, goal: 'seated' | number, dt: number, 
       // 앞으로 가면 길 방향을, 되돌아가면 반대 방향을 본다.
       const want = gap > 0 ? sample.heading : sample.heading + Math.PI
       state.facing = wrap(state.facing + wrap(want - state.facing) * Math.min(1, dt * TURN_RATE))
+      // 많이 뒤처지면 뛰어서 따라잡는다.
+      if (speed > RUN_FROM) return { position: state.position, facing: state.facing, clip: 'run', clipSpeed: Math.min(MAX_LEG, speed / RUN_SPEED) }
       return { position: state.position, facing: state.facing, clip: 'walk', clipSpeed: Math.min(MAX_LEG, Math.max(0.8, speed / WALK_SPEED)) }
     }
   }

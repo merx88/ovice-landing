@@ -15,10 +15,15 @@ describe('주인공 움직임', () => {
     expect(stepHero(hero, 'seated', 1 / 60, false).clip).toBe('typing')
   })
 
-  it('가라고 하면 먼저 일어선 뒤 걷는다', () => {
+  it('가라고 하면 먼저 일어선 뒤, 가까우면 걷는다', () => {
     const hero = createHero()
-    expect(stepHero(hero, 0.5, 1 / 60, false).clip).toBe('standUp')
-    expect(run(hero, 0.5, 1.2).clip).toBe('walk')
+    expect(stepHero(hero, 0.02, 1 / 60, false).clip).toBe('standUp')
+    expect(run(hero, 0.02, 1.0).clip).toBe('walk')
+  })
+
+  it('멀리 뒤처지면 뛰어서 따라잡는다', () => {
+    const hero = createHero()
+    expect(run(hero, 0.5, 1.2).clip).toBe('run')
   })
 
   it('목표에 닿으면 멈춰 서 있다', () => {
@@ -68,5 +73,13 @@ describe('주인공 리프트 타기', () => {
     expect(liftDoorsWanted(HERO_STOPS.staffLift * L).staff).toBe(1)
     expect(liftDoorsWanted(HERO_STOPS.chiefLift * L).chief).toBe(1)
     expect(liftDoorsWanted(L)).toEqual({ staff: 0, chief: 0 })
+  })
+})
+
+describe('주인공 따라잡기', () => {
+  it('스크롤을 한 번에 끝까지 내려도 몇 초 안에 따라온다(말풍선이 뒤에 남지 않게)', () => {
+    const hero = createHero()
+    run(hero, 1, 7)
+    expect(hero.distance).toBeCloseTo(HERO_PATH.length, 1)
   })
 })

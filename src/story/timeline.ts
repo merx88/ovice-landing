@@ -69,16 +69,16 @@ export const heroTextOpacity = (p: number) => 1 - smooth(0, 0.12, t2(p))
 export const scene2TextOpacity = (p: number) => smooth(0.3, 0.45, t2(p)) - smooth(0, 0.12, t3(p))
 
 /** 장면 3 글: 카메라가 건물 전체로 물러난 뒤 나타나고, 장면 4가 시작되면 사라진다. */
-export const scene3TextOpacity = (p: number) => smooth(0.35, 0.5, t3(p)) - smooth(0, 0.12, t4(p))
+export const scene3TextOpacity = (p: number) => smooth(0.25, 0.4, t3(p)) - smooth(0, 0.12, t4(p))
 
 /** 층 이름표(2F 직원층…): 건물이 다 보일 무렵 나타나고, 겉벽이 올라오기 시작하면 사라진다. */
 export const floorLabelOpacity = (p: number) => smooth(0.3, 0.45, t3(p)) - smooth(0, 0.1, t4(p))
 
 /** 장면 4 글: 도시가 보이기 시작할 때 나타나고, 장면 5가 시작되면 사라진다. */
-export const scene4TextOpacity = (p: number) => smooth(0.3, 0.45, t4(p)) - smooth(0, 0.12, t5(p))
+export const scene4TextOpacity = (p: number) => smooth(0.25, 0.4, t4(p)) - smooth(0, 0.12, t5(p))
 
 /** 장면 5 글(마지막 부름): 둘레 건물이 거의 다 솟아난 뒤. */
-export const scene5TextOpacity = (p: number) => smooth(0.45, 0.6, t5(p))
+export const scene5TextOpacity = (p: number) => smooth(0.38, 0.52, t5(p))
 
 /** 둘레 건물 i번째가 솟아난 정도(0 없음 … 1 다 섬, 잠깐 1을 넘었다 돌아온다). 가까운 것부터. */
 export const townPopAt = (i: number, p: number) => {

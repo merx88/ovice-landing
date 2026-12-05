@@ -35,7 +35,7 @@ function ComingSoon({ cta, platform }: { cta: string; platform: string }) {
 
 function SceneText({ text, layerRef, id, children }: { text: StoryText; layerRef: React.Ref<HTMLDivElement>; id: string; children?: React.ReactNode }) {
   return (
-    <div ref={layerRef} className="pointer-events-none absolute inset-0 opacity-0" style={{ willChange: 'opacity' } as CSSProperties}>
+    <div ref={layerRef} className="pointer-events-none absolute inset-0 z-20 opacity-0" style={{ willChange: 'opacity' } as CSSProperties}>
       <div className="mx-auto flex h-full max-w-6xl flex-col px-5 pt-[max(env(safe-area-inset-top),2.5rem)] md:justify-center md:px-10 md:pt-0">
         <div className="max-w-md">
           <p className="text-[15px] font-medium text-ink-soft">{text.eyebrow}</p>
@@ -64,23 +64,19 @@ export function Story({ content }: { content: Content }) {
 
   // 진행률 → 글 투명도. React를 다시 그리지 않고 바로 고친다.
   useEffect(() => {
+    /** 글 한 겹을 칠한다. 반 넘게 흐려지면 누르기·키보드·화면 읽기에서 빠진다(inert). */
+    const show = (layer: HTMLDivElement | null, a: number, clickable = false) => {
+      if (!layer) return
+      layer.style.opacity = String(a)
+      if (clickable) layer.style.pointerEvents = a > 0.5 ? 'auto' : 'none'
+      layer.inert = a < 0.5
+    }
     const paint = ({ p }: { p: number }) => {
-      const a = heroTextOpacity(p)
-      const b = scene2TextOpacity(p)
-      if (heroLayer.current) {
-        heroLayer.current.style.opacity = String(a)
-        heroLayer.current.style.pointerEvents = a > 0.5 ? 'auto' : 'none'
-      }
-      if (scene2Layer.current) scene2Layer.current.style.opacity = String(b)
-      if (scene3Layer.current) scene3Layer.current.style.opacity = String(scene3TextOpacity(p))
-      if (scene4Layer.current) scene4Layer.current.style.opacity = String(scene4TextOpacity(p))
-      const e = scene5TextOpacity(p)
-      if (scene5Layer.current) {
-        scene5Layer.current.style.opacity = String(e)
-        scene5Layer.current.style.pointerEvents = e > 0.5 ? 'auto' : 'none'
-        // 안 보일 때는 화면 읽기 프로그램·키보드도 건너뛰게.
-        scene5Layer.current.inert = e < 0.5
-      }
+      show(heroLayer.current, heroTextOpacity(p), true)
+      show(scene2Layer.current, scene2TextOpacity(p))
+      show(scene3Layer.current, scene3TextOpacity(p))
+      show(scene4Layer.current, scene4TextOpacity(p))
+      show(scene5Layer.current, scene5TextOpacity(p), true)
     }
     paint(progress.getState())
     return progress.subscribe(paint)
@@ -111,10 +107,10 @@ export function Story({ content }: { content: Content }) {
         </div>
 
         {/* 글이 3D 위에서도 읽히게: 넓은 화면은 왼쪽, 좁은 화면은 위쪽만 살짝 밝게. */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-page via-page/80 to-transparent md:inset-y-0 md:right-auto md:h-auto md:w-[55%] md:bg-gradient-to-r" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-[15] h-[55%] bg-gradient-to-b from-page via-page/80 to-transparent md:inset-y-0 md:right-auto md:h-auto md:w-[55%] md:bg-gradient-to-r" />
 
         {/* 장면 1 */}
-        <div ref={heroLayer} className="absolute inset-0" style={{ willChange: 'opacity' } as CSSProperties}>
+        <div ref={heroLayer} className="absolute inset-0 z-20" style={{ willChange: 'opacity' } as CSSProperties}>
           <div className="mx-auto flex h-full max-w-6xl flex-col px-5 pt-[max(env(safe-area-inset-top),1.5rem)] md:justify-center md:px-10 md:pt-0">
             <div className="max-w-md pt-10 md:pt-0">
               <p className="text-[15px] font-medium text-ink-soft">{hero.eyebrow}</p>

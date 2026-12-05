@@ -64,6 +64,12 @@ function StoryCamera() {
 
   useEffect(() => progress.subscribe(() => invalidate()), [invalidate])
 
+  const get = useThree((state) => state.get)
+  useEffect(() => {
+    // 개발 중에만: 콘솔에서 그리기 상태(그린 횟수·삼각형 수)를 본다.
+    if (import.meta.env.DEV) (window as unknown as { __three: typeof get }).__three = get
+  }, [get])
+
   useFrame(() => {
     const spot = override.current ?? cameraAt(progress.getState().p, size.width / Math.max(1, size.height))
     if (spot === last.current) return
@@ -118,6 +124,8 @@ function Bubble({ lines, walking, still }: { lines: readonly string[]; walking: 
 function Hero({ bubbles, walkBubble }: { bubbles: readonly string[]; walkBubble: string }) {
   const invalidate = useThree((state) => state.invalidate)
   const still = useStore(progress, (s) => s.still)
+  /** 장면 3부터는 카메라가 멀어 말풍선을 내린다. */
+  const far = useStore(progress, (s) => sceneAt(s.p).scene >= 3)
   const hero = useRef(createHero()).current
   const placement = useRef<CharacterPlacement>({ position: [...hero.position], facing: hero.facing }).current
   const bubbleAt = useRef<Group>(null)
@@ -128,6 +136,11 @@ function Hero({ bubbles, walkBubble }: { bubbles: readonly string[]; walkBubble:
   const [nearLift, setNearLift] = useState(false)
   /** 리프트 안에서 내려가는 동안은 숨는다. */
   const [hidden, setHidden] = useState(false)
+
+  useEffect(() => {
+    // 개발 중에만: 콘솔에서 주인공 상태를 본다.
+    if (import.meta.env.DEV) (window as unknown as { __hero: typeof hero }).__hero = hero
+  }, [hero])
 
   useFrame((_, dt) => {
     const frame = stepHero(hero, walkGoalAt(progress.getState().p), Math.min(dt, 0.1), still)
@@ -163,7 +176,7 @@ function Hero({ bubbles, walkBubble }: { bubbles: readonly string[]; walkBubble:
       <group visible={!hidden}>
         <Character clip={clip} clipSpeed={clipSpeed} placement={placement} lookTarget={null} ownsCup badge="hidden" holdingFile={false} onClipFinished={() => {}} />
       </group>
-      <group ref={bubbleAt}>{nearLift ? null : <Bubble lines={bubbles} walking={mode === 'seated' ? null : walkBubble} still={still} />}</group>
+      <group ref={bubbleAt}>{nearLift || far ? null : <Bubble lines={bubbles} walking={mode === 'seated' ? null : walkBubble} still={still} />}</group>
     </>
   )
 }
@@ -209,7 +222,8 @@ function Building({ floorNames }: { floorNames: FloorNames }) {
     return at.scene >= 3 || (at.scene === 2 && at.t > 0.5)
   })
   const underground = useStore(progress, (s) => sceneAt(s.p).scene < 4)
-  const inside = useStore(progress, (s) => shellRiseAt(s.p) < 1)
+  // 겉벽 지붕이 거의 다 올라오면(90%) 속은 그리지 않는다: 리프트 기둥이 겉벽 밖으로 삐져나와 보이지 않게.
+  const inside = useStore(progress, (s) => shellRiseAt(s.p) < 0.9)
   return (
     <>
       <group visible={inside}>
