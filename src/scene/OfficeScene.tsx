@@ -5,7 +5,7 @@
 import { Html } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { NeutralToneMapping, type Group } from 'three'
+import { NeutralToneMapping, Vector3, type Group } from 'three'
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
 import { Character, type CharacterPlacement } from '../ovice/character/Character'
@@ -22,7 +22,9 @@ import { STAFF_FLOOR } from '../ovice/scene/floors/staff'
 import type { Vec3 } from '../ovice/scene/layout'
 import type { BuildingNames, FloorNames } from '../content'
 import { City } from './City'
+import { HeroMarker } from './HeroMarker'
 import { createHero, HERO_PATH, HERO_STOPS, heroHidden, liftDoorsWanted, stepHero } from '../story/hero'
+import { heroMarker, lagShown, markerSpot } from '../story/marker'
 import { progress } from '../story/progress'
 import { cameraAt, floorLabelOpacity, sceneAt, shellRiseAt, walkGoalAt, type CameraSpot } from '../story/timeline'
 
@@ -120,6 +122,11 @@ function Bubble({ lines, walking, still }: { lines: readonly string[]; walking: 
   )
 }
 
+/** "오는 중" 표시를 띄울 높이(발에서 m, 머리 위)와 화면 끝에서 띄울 거리(px). */
+const MARKER_HEIGHT = 1.9
+const MARKER_EDGE = 44
+const overHead = new Vector3()
+
 /** 주인공: 스크롤이 정한 목표를 따라 일어나 걷고, 되돌리면 돌아와 앉는다. */
 function Hero({ bubbles, walkBubble }: { bubbles: readonly string[]; walkBubble: string }) {
   const invalidate = useThree((state) => state.invalidate)
@@ -142,8 +149,9 @@ function Hero({ bubbles, walkBubble }: { bubbles: readonly string[]; walkBubble:
     if (import.meta.env.DEV) (window as unknown as { __hero: typeof hero }).__hero = hero
   }, [hero])
 
-  useFrame((_, dt) => {
-    const frame = stepHero(hero, walkGoalAt(progress.getState().p), Math.min(dt, 0.1), still)
+  useFrame(({ camera, size }, dt) => {
+    const goal = walkGoalAt(progress.getState().p)
+    const frame = stepHero(hero, goal, Math.min(dt, 0.1), still)
     placement.position[0] = frame.position[0]
     placement.position[1] = frame.position[1]
     placement.position[2] = frame.position[2]
@@ -167,6 +175,15 @@ function Hero({ bubbles, walkBubble }: { bubbles: readonly string[]; walkBubble:
       liftDoors.setState({ staff, chief })
       invalidate()
     }
+    // 한참 뒤처지면 "오는 중" 표시: 머리 위 점을 화면에 비춰 자리를 정한다.
+    const lag = hero.mode === 'moving' && goal !== 'seated' ? Math.abs(goal * HERO_PATH.length - hero.distance) : 0
+    const shown = !still && lagShown(lag, heroMarker.getState().shown)
+    if (shown) {
+      overHead.set(frame.position[0], frame.position[1] + MARKER_HEIGHT, frame.position[2])
+      const behind = overHead.clone().applyMatrix4(camera.matrixWorldInverse).z > 0
+      overHead.project(camera)
+      heroMarker.setState({ shown, ...markerSpot(overHead.x, overHead.y, behind, size.width, size.height, MARKER_EDGE) })
+    } else if (heroMarker.getState().shown) heroMarker.setState({ shown })
     // 가만히 앉아 타자 치는 중이 아니면 계속 그린다(걷기·일어서기·앉기).
     if (frame.clip !== 'typing' && frame.clip !== 'standIdle') invalidate()
   }, -1)
@@ -255,6 +272,7 @@ export interface OfficeSceneProps {
 
 export function OfficeScene({ bubbles, walkBubble, floorNames, buildingNames, label }: OfficeSceneProps) {
   return (
+    <>
     <Canvas
       shadows
       dpr={[1, 2]}
@@ -272,5 +290,7 @@ export function OfficeScene({ bubbles, walkBubble, floorNames, buildingNames, la
         <Hero bubbles={bubbles} walkBubble={walkBubble} />
       </Suspense>
     </Canvas>
+    <HeroMarker />
+    </>
   )
 }
