@@ -138,7 +138,7 @@ export const CONTENT: Record<Lang, Content> = {
     bubbles: ['로그인 오류 고치는 중', '테스트 돌려 보는 중', '거의 다 됐어요'],
     walkBubble: '잠깐 밖에 다녀올게요',
     keepScrolling: '계속 내려 보세요',
-    sceneLabel: 'Claude 건물. 하얀 후드티 캐릭터가 직원층 책상에서 일하다가 일어나 리프트를 타고 1층 대표실로 내려와요. 카메라가 물러나면 직원층·대표실·지하 기억 창고가 쌓인 건물이 보이고, 겉벽이 올라와 건물이 된 뒤 옆에 도구 회사·공사장·발전소가 보이고, 둘레에 건물들이 솟아나 도시가 돼요.',
+    sceneLabel: 'Claude 건물. 주황 후드티 캐릭터가 직원층 책상에서 일하다가 일어나 리프트를 타고 1층 대표실로 내려와요. 카메라가 물러나면 직원층·대표실·지하 기억 창고가 쌓인 건물이 보이고, 겉벽이 올라와 건물이 된 뒤 옆에 도구 회사·공사장·발전소가 보이고, 둘레에 건물들이 솟아나 도시가 돼요.',
   },
   en: {
     hero: {
@@ -214,6 +214,6 @@ export const CONTENT: Record<Lang, Content> = {
     bubbles: ['Fixing the login bug', 'Running the tests', 'Almost done'],
     walkBubble: 'Stepping out for a bit',
     keepScrolling: 'Keep scrolling',
-    sceneLabel: 'The Claude building. A character in a white hoodie gets up from a desk on the staff floor and rides the lift down to the owner’s office. As the camera pulls back, the staff floor, the office and the memory store below are seen stacked as one building; its walls rise, and beside it stand a tool company, a building site and a power plant, and more buildings rise around them into a city.',
+    sceneLabel: 'The Claude building. A character in an orange hoodie gets up from a desk on the staff floor and rides the lift down to the owner’s office. As the camera pulls back, the staff floor, the office and the memory store below are seen stacked as one building; its walls rise, and beside it stand a tool company, a building site and a power plant, and more buildings rise around them into a city.',
   },
 }
