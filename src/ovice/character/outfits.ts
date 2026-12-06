@@ -25,6 +25,7 @@ export type OutfitName =
   | 'red'
   | 'olive'
   | 'charcoal'
+  | 'silver'
 
 export interface Outfit {
   /** The color of the clothing. */
@@ -77,6 +78,8 @@ export const OUTFITS: Record<OutfitName, Outfit> = {
   red: { color: tokens.danger, ...CLAY, spots: null, skin: tokens.skin, sole: tokens.soleGrey },
   olive: { color: tokens.bookOlive, ...CLAY, spots: null, skin: tokens.skin, sole: tokens.soleBrown },
   charcoal: { color: tokens.uiButton, ...CLAY, spots: null, skin: tokens.skin, sole: tokens.soleBrown },
+  // 랜딩 페이지 주인공(소유자 요청, 2026-12-06): 살짝 매트한 은색. 은은하게 빛을 받아 바닥·벽 위에서도 또렷하다.
+  silver: { color: '#d3d7de', metalness: 0.6, roughness: 0.5, shade: 0.74, light: 0.5, brightest: 1.12, spots: null, skin: tokens.skin, sole: tokens.soleGrey },
 }
 
 export const OUTFIT_NAMES = Object.keys(OUTFITS) as OutfitName[]

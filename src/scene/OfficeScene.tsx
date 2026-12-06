@@ -120,7 +120,7 @@ function Bubble({ lines, walking, still }: { lines: readonly string[]; walking: 
   )
 }
 
-/** 주인공(주황 후드티: 흰 옷은 바닥·벽에 묻혀서, 소유자 결정 2026-12-06): 스크롤이 정한 목표를 따라 일어나 걷고, 되돌리면 돌아와 앉는다. */
+/** 주인공(살짝 매트한 은색 후드티: 흰 옷은 바닥·벽에 묻혀서, 소유자 결정 2026-12-06): 스크롤이 정한 목표를 따라 일어나 걷고, 되돌리면 돌아와 앉는다. */
 function Hero({ bubbles, walkBubble }: { bubbles: readonly string[]; walkBubble: string }) {
   const invalidate = useThree((state) => state.invalidate)
   const still = useStore(progress, (s) => s.still)
@@ -174,7 +174,7 @@ function Hero({ bubbles, walkBubble }: { bubbles: readonly string[]; walkBubble:
   return (
     <>
       <group visible={!hidden}>
-        <Character clip={clip} clipSpeed={clipSpeed} placement={placement} lookTarget={null} outfit="orange" ownsCup badge="hidden" holdingFile={false} onClipFinished={() => {}} />
+        <Character clip={clip} clipSpeed={clipSpeed} placement={placement} lookTarget={null} outfit="silver" ownsCup badge="hidden" holdingFile={false} onClipFinished={() => {}} />
       </group>
       <group ref={bubbleAt}>{nearLift || far ? null : <Bubble lines={bubbles} walking={mode === 'seated' ? null : walkBubble} still={still} />}</group>
     </>
