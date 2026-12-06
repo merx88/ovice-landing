@@ -21,7 +21,7 @@ function Lines({ text, className }: { text: string; className?: string }) {
 function SceneText({ text, layerRef, id, children }: { text: StoryText; layerRef: React.Ref<HTMLDivElement>; id: string; children?: React.ReactNode }) {
   return (
     <div ref={layerRef} className="pointer-events-none absolute inset-0 z-20 opacity-0" style={{ willChange: 'opacity' } as CSSProperties}>
-      <div className="mx-auto flex h-full max-w-6xl flex-col px-5 pt-[max(env(safe-area-inset-top),2.5rem)] md:justify-center md:px-10 md:pt-0">
+      <div className="mx-auto flex h-full max-w-6xl flex-col px-5 pt-[max(env(safe-area-inset-top),4.75rem)] md:justify-center md:px-10 md:pt-0">
         <div className="max-w-md">
           <p className="text-[15px] font-medium text-ink-soft">{text.eyebrow}</p>
           <h2 id={id} className="mt-2 font-display text-[44px] leading-[1.05] font-semibold tracking-[-0.01em] md:text-[64px]">
@@ -97,7 +97,7 @@ export function Story({ content }: { content: Content }) {
         {/* 장면 1 */}
         <div ref={heroLayer} className="absolute inset-0 z-20" style={{ willChange: 'opacity' } as CSSProperties}>
           <div className="mx-auto flex h-full max-w-6xl flex-col px-5 pt-[max(env(safe-area-inset-top),1.5rem)] md:justify-center md:px-10 md:pt-0">
-            <div className="max-w-md pt-10 md:pt-0">
+            <div className="max-w-md pt-14 md:pt-0">
               <p className="text-[15px] font-medium text-ink-soft">{hero.eyebrow}</p>
               <h1 id="hero-title" className="mt-2 font-display text-[76px] leading-[0.95] font-semibold tracking-[-0.02em] md:text-[120px]">
                 {hero.title}
