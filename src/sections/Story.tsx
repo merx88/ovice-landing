@@ -8,6 +8,7 @@ import type { Content, StoryText } from '../content'
 import { ComingSoon } from './ComingSoon'
 import { progress } from '../story/progress'
 import { heroTextOpacity, scene2TextOpacity, scene3TextOpacity, scene4TextOpacity, scene5TextOpacity, snapAt, STORY } from '../story/timeline'
+import { NUDGE_AFTER, nudgeWanted } from '../story/nudge'
 import { useReducedMotion } from '../useReducedMotion'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -45,6 +46,7 @@ export function Story({ content }: { content: Content }) {
   const scene3Layer = useRef<HTMLDivElement>(null)
   const scene4Layer = useRef<HTMLDivElement>(null)
   const scene5Layer = useRef<HTMLDivElement>(null)
+  const nudge = useRef<HTMLDivElement>(null)
   const { hero } = content
 
   // 진행률 → 글 투명도. React를 다시 그리지 않고 바로 고친다.
@@ -65,6 +67,25 @@ export function Story({ content }: { content: Content }) {
     }
     paint(progress.getState())
     return progress.subscribe(paint)
+  }, [])
+
+  // 스크롤이 멈추면 아래에 "계속 내려 보세요". 다시 스크롤하면 바로 숨는다.
+  useEffect(() => {
+    let timer = 0
+    const set = (on: boolean) => {
+      if (nudge.current) nudge.current.style.opacity = on ? '1' : '0'
+    }
+    const wait = () => {
+      set(false)
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => set(nudgeWanted(progress.getState().p)), NUDGE_AFTER)
+    }
+    wait()
+    window.addEventListener('scroll', wait, { passive: true })
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('scroll', wait)
+    }
   }, [])
 
   // 스크롤 → 진행률.
@@ -117,6 +138,18 @@ export function Story({ content }: { content: Content }) {
 
         {/* 장면 4 */}
         <SceneText text={content.scene4} layerRef={scene4Layer} id="scene4-title" />
+
+        {/* 스크롤이 멈추면 뜨는 안내(꾸밈이라 화면 읽기에서는 빠진다). */}
+        <div
+          ref={nudge}
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-[max(env(safe-area-inset-bottom),1.25rem)] z-20 flex justify-center opacity-0 motion-safe:transition-opacity motion-safe:duration-300"
+        >
+          <p className="flex items-center gap-1.5 rounded-full bg-page/85 px-4 py-2 text-sm font-medium text-ink shadow-[0_2px_10px_rgba(0,0,0,0.08)] backdrop-blur">
+            {content.keepScrolling}
+            <span className="motion-safe:animate-bounce">↓</span>
+          </p>
+        </div>
 
         {/* 장면 5: 마지막 부름 */}
         <SceneText text={content.scene5} layerRef={scene5Layer} id="scene5-title">
