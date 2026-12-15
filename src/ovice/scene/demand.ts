@@ -30,7 +30,7 @@ const SAME_FRAME = 1e-6
  * subscribed before it: call `useKeepDrawing` after the component's own
  * `useFrame`, so that it sees what that frame did.
  */
-export type Activity = boolean | (() => boolean)
+type Activity = boolean | (() => boolean)
 
 /**
  * While `active`, keeps a demand-mode canvas drawing every frame; when it

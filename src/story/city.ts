@@ -20,10 +20,11 @@ export interface CityBuilding {
 
 /** 2×2로: 앞줄 Claude 건물·공사장, 뒷줄 도구 회사·발전소. 앞이 +z. */
 export const CITY: readonly CityBuilding[] = [
-  { name: 'claude', at: [1.3, GROUND_Y, 0.85], scale: CLAUDE_SCALE, labelHeight: 1.1 * CLAUDE_SCALE + 3 },
+  { name: 'claude', at: [1.3, GROUND_Y, 0.85], scale: CLAUDE_SCALE, labelHeight: 1.37 * CLAUDE_SCALE + 3 },
   { name: 'company', at: [1.3, GROUND_Y, -24], scale: 5.6, labelHeight: 1.43 * 5.6 + 3 },
   { name: 'site', at: [27, GROUND_Y, 0.85], scale: 5.2, labelHeight: 1.9 * 5.2 + 3 },
-  { name: 'plant', at: [27, GROUND_Y, -24], scale: 6.4, labelHeight: 1.4 * 6.4 + 5 },
+  // 발전소 모형은 앱에서 새로 만든 것(폭 약 10.7, 높이 약 6.7)이라 작게 줄여 다른 건물과 맞춘다.
+  { name: 'plant', at: [27, GROUND_Y, -24], scale: 1.6, labelHeight: 6.7 * 1.6 + 2 },
 ]
 
 /** 둘레 건물 모형 이름(앱 `buildings/`): 도구 회사들과 프로젝트 사무실들. */

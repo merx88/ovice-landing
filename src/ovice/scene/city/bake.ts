@@ -15,6 +15,9 @@ const LIT_PALE = 0.2
 /** The `userData` of a mesh that lights up while its building is at work, though it is not glass: a door, a wall of windows. */
 export const LIGHTS = { lights: true } as const
 
+/** The `userData` key of a baked geometry under which the number of points of each mesh baked into it is kept, in order: which points were one part (`far.ts` keeps parts apart). */
+export const PARTS = 'parts'
+
 /** A mesh kept as it is: its geometry and material, and where it is in the building. */
 export interface OwnPart {
   geometry: BufferGeometry
@@ -107,6 +110,7 @@ export function bake(root: Object3D): Baked {
   const merged = (kind: Kind) => {
     const all = pieces[kind]
     const one = all.length === 0 ? null : all.length === 1 ? all[0] : mergeGeometries(all)
+    if (one) one.userData[PARTS] = all.map((piece) => piece.getAttribute('position').count)
     if (all.length > 1) for (const piece of all) piece.dispose()
     if (one) {
       one.computeBoundingBox()

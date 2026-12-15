@@ -17,6 +17,18 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
  */
 export const KEEP_UNMERGED = { keep: true } as const
 
+/**
+ * What a see-through material that writes no depth has in its `userData` when
+ * its layers blend alike in whatever order they are drawn (glass of one tint):
+ * the meshes of that one material are merged too, drawn in one go.
+ */
+export const LAYERS_ALIKE = { layersAlike: true } as const
+
+/** Whether `material` is see-through glass whose meshes can be drawn in one go (`LAYERS_ALIKE`). */
+function layersAlike(material: Material): boolean {
+  return material.transparent && !material.depthWrite && material.userData.layersAlike === true
+}
+
 /** The meshes hidden by a merge, drawn in a merged mesh instead. */
 const mergedAway = new WeakSet<object>()
 
@@ -78,7 +90,8 @@ function tintable(material: Material): material is Material & { color: Color; ve
 function tintKey(material: Material, known: Map<Material, string>): string {
   let key = known.get(material)
   if (key !== undefined) return key
-  const { uuid: _uuid, name: _name, metadata: _metadata, color: _color, vertexColors: _vertexColors, ...settings } = material.toJSON() as unknown as Record<string, unknown>
+  const json = material.toJSON() as unknown as Record<string, unknown>
+  const { uuid: _uuid, name: _name, metadata: _metadata, color: _color, vertexColors: _vertexColors, ...settings } = json
   key = `tint:${JSON.stringify(settings)}`
   known.set(material, key)
   return key
@@ -117,7 +130,8 @@ function placedCopy(geometry: BufferGeometry, names: readonly string[], matrix: 
   for (const name of names) {
     // Interleaved, packed or of another length, it is left as it is.
     const attribute = geometry.getAttribute(name) as (BufferAttribute & { isInterleavedBufferAttribute?: true }) | undefined
-    if (!attribute || attribute.isInterleavedBufferAttribute || attribute.normalized || !(attribute.array instanceof Float32Array) || attribute.count !== position.count) return null
+    if (!attribute || attribute.isInterleavedBufferAttribute || attribute.normalized) return null
+    if (!(attribute.array instanceof Float32Array) || attribute.count !== position.count) return null
     copy.setAttribute(name, new BufferAttribute(attribute.array.slice(), attribute.itemSize))
   }
   const index = new Uint32Array(geometry.index ? geometry.index.array : Array.from({ length: position.count }, (_, at) => at))
@@ -143,7 +157,8 @@ interface Batch {
  * Merges what is under `root` that can be, a mesh for each look, into
  * `into`; hides the meshes merged. Left as they are: whatever is hidden, or
  * marked `KEEP_UNMERGED`, or takes the pointer, and all they hold; whatever
- * is see-through (it is drawn in the order of its distance), painted by
+ * is see-through (it is drawn in the order of its distance) but glass whose
+ * layers blend alike (`LAYERS_ALIKE`), painted by
  * its own heights (`userData.ownSpace` on its material), instanced,
  * skinned or drawn in several materials. Gives back what undoes it.
  */
@@ -158,11 +173,15 @@ function merge(root: Group, into: Group, shadows: boolean): () => void {
   const visit = (object: Object3D) => {
     if (object === into || !object.visible || object.userData.keep === true || takesEvents(object)) return
     const mesh = object as Mesh
-    if (mesh.isMesh && !(mesh as { isInstancedMesh?: boolean }).isInstancedMesh && !(mesh as { isSkinnedMesh?: boolean }).isSkinnedMesh && !Array.isArray(mesh.material) && !mesh.material.transparent && mesh.material.userData.ownSpace !== true && !Object.hasOwn(mesh, 'onBeforeRender')) {
-      const material = mesh.material
-      const tinted = tintable(material)
+    const plain = mesh.isMesh && !(mesh as { isInstancedMesh?: boolean }).isInstancedMesh && !(mesh as { isSkinnedMesh?: boolean }).isSkinnedMesh
+    const material = plain && !Array.isArray(mesh.material) ? mesh.material : null
+    if (material && (!material.transparent || layersAlike(material)) && material.userData.ownSpace !== true && !Object.hasOwn(mesh, 'onBeforeRender')) {
+      // Glass is merged only with its own material: drawn as one, it is sorted among what else is see-through as one
+      const glass = material.transparent
+      const tinted = !glass && tintable(material)
       // Without shadows, whether a mesh casts or takes them does not show.
-      const look = [tinted ? tintKey(material, tints) : materialKey(material, keys), shadows && mesh.castShadow, shadows && mesh.receiveShadow, mesh.renderOrder, mesh.frustumCulled, mesh.layers.mask].join('|')
+      const kind = glass ? `glass:${material.uuid}` : tinted ? tintKey(material, tints) : materialKey(material, keys)
+      const look = [kind, shadows && mesh.castShadow, shadows && mesh.receiveShadow, mesh.renderOrder, mesh.frustumCulled, mesh.layers.mask].join('|')
       let batch = batches.get(look)
       const names = batch?.names ?? attributesFor(material)
       const piece = placedCopy(mesh.geometry, names, relative.multiplyMatrices(toRoot, mesh.matrixWorld))
@@ -224,7 +243,7 @@ function merge(root: Group, into: Group, shadows: boolean): () => void {
   }
 }
 
-export interface StaticMergeProps {
+interface StaticMergeProps {
   children: ReactNode
   /**
    * What the children are made from: they are merged again, from the meshes

@@ -1,40 +1,54 @@
 import type { GroupProps } from '@react-three/fiber'
-import { BoxGeometry, CylinderGeometry, Path, Shape, TorusGeometry, type BufferGeometry } from 'three'
+import { Box3, BoxGeometry, CylinderGeometry, LatheGeometry, Shape, SphereGeometry, TorusGeometry, Vector2, type BufferGeometry } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { RetroColor } from '../../retro/palette'
-import { glow, toy } from '../../retro/materials'
+import { toy } from '../../retro/materials'
 import { LIGHTS } from '../bake'
-import { blockLow, disc, doorFrame, extrudeLow, ringShape } from './low'
+import { archShape, blockLow, disc, extrudeLow, ringShape, roundTop } from './low'
 
-// The coal power plant, after its four-view sheet: a light grey hall on a
-// grey plinth, in the middle of its front a blue arch round a great fan over
-// two roller doors, a row of three lit windows and a roller door either side
-// of it; on its roof grey boxes with vents and two white stacks banded in blue.
-// At its left two white tanks banded in blue, a grey pipe from the back one
-// over to the hall, a blue one from the front one down to the ground; at its
-// right a coal bunker with hazard stripes on its front, under a blue chute
-// coming down off the hall. Behind, a vent, two lit windows and a pipe.
-// The coal itself is the city's (`../PowerPlant.tsx`): a pile in the bunker
-// that shrinks as the week is spent, so the model leaves the bunker empty.
-// Origin at the middle of the footprint on the ground, the front facing +z.
+// The power plant, after its sheet (2026-12-09): two white cooling towers on
+// blue feet with dark arches, blue lips round their mouths; beside them a
+// white turbine hall with a rounded top, a slate roof inside a grey rim, a
+// great grey fan on its front and a row of windows down its right side, a
+// vent on its roof; two silver pipes from its front down into a white tank
+// lying on the ground, banded in blue. In front at the right a small office
+// with a blue rim round its slate roof, its door and windows on its right
+// side; behind it a round house under a blue dome with a white ball on a
+// stem, its door on its right; at the back a grey lattice tower with an
+// aerial. Beside the office a low coal yard: the coal itself is the city's
+// (`../PowerPlant.tsx`), a pile that shrinks as the week is spent, so the
+// model leaves the yard empty. The smoke out of the towers is the city's too.
+// Modelled in metres as the plant stands, then moved so that its footprint's
+// middle is on the origin; the front faces +z.
 // Cut for the city (`docs/3d-asset-rules.md`): curves in few pieces, glass
 // opaque and nothing behind it.
 
-const W = 2.9
-const D = 1.24
-const PLINTH = 0.06
-/** The hall: from left to right, front to back, and its roof's height. */
-const HALL = { left: -0.92, right: 0.78, front: 0.42, back: -0.5, top: 0.7 } as const
-const HALL_X = (HALL.left + HALL.right) / 2
-const HALL_Z = (HALL.front + HALL.back) / 2
-/** The two stacks on the hall's roof: where each stands and how high its lip is (m, as drawn). */
-export const STACKS = [
-  { x: 0.18, z: -0.26 },
-  { x: 0.47, z: -0.26 },
+/** The cooling towers: where each stands, their feet, waists and mouths (m). */
+const TOWERS = [
+  { x: -3.95, z: 0.85 },
+  { x: -3.45, z: -2.3 },
 ] as const
-export const STACK_TOP = 1.38
-/** The coal bunker on the right, inside its walls: its middle, half its width and depth, and its walls' height (as drawn). */
-export const BUNKER = { x: 1.11, z: 0, halfWidth: 0.25, halfDepth: 0.38, wall: 0.22 } as const
+const TOWER = { foot: 1.5, base: 0.85, waist: 1.02, lip: { from: 4.45, to: 4.95, outer: 1.18, inner: 0.95 }, mouth: 4.6, arches: 8 } as const
+/** The turbine hall: from left to right, back to front, its height and how round its top is. */
+const HALL = { left: -1.8, right: 2.0, back: -2.6, front: 0.2, height: 2.8, round: 0.9 } as const
+/** The fan on the hall's front: its middle, its ring's radius. */
+const FAN = { x: 0.15, y: 1.3, r: 0.85 } as const
+/** The tank lying in front of the hall at the left, along x: its ends, its middle's z, its radius. */
+const TANK = { left: -2.2, right: 0.45, z: 1.2, r: 0.45 } as const
+/** The pipes from the hall's front down into the tank: their x, the height they leave at, their radius and bend. */
+const PIPES = { xs: [-1.45, -1.0], y: 1.55, r: 0.13, bend: 0.25 } as const
+/** The office in front at the right. */
+const OFFICE = { left: 1.2, right: 3.2, back: 0.5, front: 2.1, height: 1.3 } as const
+/** The domed house at the right. */
+const DOME = { x: 3.95, z: -1.0, r: 1.1, wall: 1.12 } as const
+/** The lattice tower at the back: its middle, half its foot and its top, its platform's height, its aerial's top. */
+const LATTICE = { x: 2.9, z: -3.1, foot: 0.5, top: 0.22, deck: 5.2, aerial: 6.6 } as const
+/** The coal yard beside the office: its middle, half its width and depth, its walls' height. */
+const YARD = { x: 4.45, z: 1.45, half: 0.8, wall: 0.25 } as const
+
+// Every part is gathered by its colour, so that the building is a few meshes
+const parts = new Map<string, BufferGeometry[]>()
+const add = (key: string, ...geometries: BufferGeometry[]) => parts.set(key, [...(parts.get(key) ?? []), ...geometries])
 
 /** A rectangle `width` × `height` round the origin, its corners rounded by `r` in `steps` straight pieces. */
 function rounded(width: number, height: number, r: number, steps = 2): Shape {
@@ -57,146 +71,262 @@ function rounded(width: number, height: number, r: number, steps = 2): Shape {
   arc(-w + r, -h + r, Math.PI)
   return s
 }
-/** A frame: `rounded` with a hole `wall` in from its edge. */
-function frameShape(width: number, height: number, r: number, wall: number): Shape {
-  const shape = rounded(width, height, r)
-  shape.holes.push(new Path(rounded(width - wall * 2, height - wall * 2, Math.max(0.005, r - wall)).getPoints().reverse()))
-  return shape
+/** A block on the ground's plan between x `left`…`right` and z `back`…`front`, from `base` up `height`. */
+const block = (left: number, right: number, back: number, front: number, base: number, height: number, bevel: number, r = 0.08) =>
+  blockLow(rounded(right - left, front - back, r), base, height, bevel).translate((left + right) / 2, 0, (back + front) / 2)
+/** A round of `radius` standing from `from` up to `to` at (x, z), `top` its radius at the top. */
+const drum = (radius: number, from: number, to: number, x: number, z: number, top = radius, sides = 16, open = false) =>
+  new CylinderGeometry(top, radius, to - from, sides, 1, open).translate(x, (from + to) / 2, z)
+/** A rod of `radius` from `a` to `b`. */
+function rod(a: readonly [number, number, number], b: readonly [number, number, number], radius: number, sides = 6): BufferGeometry {
+  const [dx, dy, dz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]
+  const length = Math.hypot(dx, dy, dz)
+  const geometry = new CylinderGeometry(radius, radius, length, sides, 1, true)
+  // Up along y, turned to lie along (dx, dy, dz)
+  geometry.rotateX(Math.acos(Math.max(-1, Math.min(1, dy / length))))
+  geometry.rotateY(Math.atan2(dx, dz))
+  return geometry.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2)
 }
-/** A block on the ground's plan, `width` × `depth` round (x, z), from `base` up `height`. */
-const slab = (width: number, depth: number, r: number, base: number, height: number, bevel: number, x = 0, z = 0) =>
-  blockLow(rounded(width, depth, r), base, height, bevel).translate(x, 0, z)
-/** A drum standing on y = `from` up to `to`, of `radius` (to `top` at its top), `sides` round, at (x, z). */
-const drum = (radius: number, from: number, to: number, x: number, z: number, top = radius, sides = 12) =>
-  new CylinderGeometry(top, radius, to - from, sides).translate(x, (from + to) / 2, z)
-
-// Every part is gathered by its colour, so that the building is a few meshes
-const parts = new Map<string, BufferGeometry[]>()
-const add = (key: string, ...geometries: BufferGeometry[]) => parts.set(key, [...(parts.get(key) ?? []), ...geometries])
-
-// The plinth, the hall, a dark band round its foot, its roof's rim
-add('roofGray', slab(W, D, 0.12, 0, PLINTH, 0.02))
-add('plantGray', slab(HALL.right - HALL.left, HALL.front - HALL.back, 0.05, PLINTH, HALL.top - PLINTH, 0.02, HALL_X, HALL_Z))
-add('gunmetal', slab(HALL.right - HALL.left + 0.03, HALL.front - HALL.back + 0.03, 0.06, PLINTH, 0.06, 0.01, HALL_X, HALL_Z))
-add('plantGray', blockLow(frameShape(HALL.right - HALL.left + 0.03, HALL.front - HALL.back + 0.03, 0.06, 0.05), HALL.top, 0.035, 0.01).translate(HALL_X, 0, HALL_Z))
-
-/** A roller door facing +z, its foot's middle at (x, y, z): grey slats and a lit slit across it. */
-function rollerDoor(x: number, z: number, width: number, height: number, y = PLINTH) {
-  add('gunmetal', new BoxGeometry(width + 0.04, height + 0.03, 0.03).translate(x, y + (height + 0.03) / 2, z))
-  add('roofGray', new BoxGeometry(width, height, 0.03).translate(x, y + height / 2, z + 0.01))
-  add('gunmetal', ...[0.25, 0.75].map((at) => new BoxGeometry(width - 0.02, 0.01, 0.01).translate(x, y + height * at, z + 0.03)))
-  add('lit', new BoxGeometry(width * 0.7, 0.03, 0.01).translate(x, y + height * 0.5, z + 0.03))
-}
-/** A row of `count` lit windows facing +z round (x, y, z), in a dark frame. */
-function windows(x: number, y: number, z: number, count: number) {
-  const [pane, gap] = [0.075, 0.022]
-  const width = count * pane + (count + 1) * gap
-  add('gunmetal', new BoxGeometry(width, pane + gap * 2, 0.02).translate(x, y, z))
-  for (let k = 0; k < count; k++) add('lit', new BoxGeometry(pane, pane, 0.02).translate(x - width / 2 + gap + pane / 2 + k * (pane + gap), y, z + 0.008))
+/** A square bar `thick` thick from `a` to `b`. */
+function bar(a: readonly [number, number, number], b: readonly [number, number, number], thick: number): BufferGeometry {
+  return rod(a, b, thick / 2, 4)
 }
 
-// The front: the blue arch, the fan in it, a ledge and two roller doors under it; a wing either side with windows and a door
-const ARCH = { x: -0.1, width: 0.72, height: 0.78, wall: 0.09 } as const
-add('plantBlue', extrudeLow(doorFrame(ARCH.width, ARCH.height, 0.16, ARCH.wall), 0.14, 0.03).translate(ARCH.x, PLINTH, HALL.front + 0.03))
-add('gunmetal', new BoxGeometry(ARCH.width - ARCH.wall * 2, 0.4, 0.03).translate(ARCH.x, 0.5, HALL.front + 0.01))
-const FAN = { y: 0.5, z: HALL.front + 0.035 } as const
-add('roofGray', extrudeLow(ringShape(0.17, 0.135, 16), 0.04, 0.01).translate(ARCH.x, FAN.y, FAN.z))
-add('roofGray', ...[0, 1, 2, 3, 4].map((k) => new BoxGeometry(0.05, 0.13, 0.015).translate(0, 0.075, 0).rotateZ((k / 5) * Math.PI * 2 + 0.3).translate(ARCH.x, FAN.y, FAN.z)))
-add('gunmetal', extrudeLow(disc(0.035, 8), 0.04, 0.01).translate(ARCH.x, FAN.y, FAN.z + 0.01))
-add('plantGray', new BoxGeometry(ARCH.width - 0.1, 0.05, 0.08).translate(ARCH.x, 0.29, HALL.front + 0.03))
-for (const x of [ARCH.x - 0.12, ARCH.x + 0.12]) rollerDoor(x, HALL.front + 0.005, 0.2, 0.19)
-rollerDoor(-0.66, HALL.front, 0.22, 0.19)
-rollerDoor(0.55, HALL.front, 0.22, 0.19)
-windows(-0.66, 0.5, HALL.front + 0.005, 3)
-windows(0.53, 0.5, HALL.front + 0.005, 3)
+// The cooling towers: a blue foot with dark arches round it, a white shell narrowing to its waist, a blue lip, dark inside
+for (const { x, z } of TOWERS) {
+  add('plantBlue', drum(TOWER.foot, 0, TOWER.base, x, z, TOWER.foot - 0.04, 28))
+  const shell = [
+    [TOWER.foot - 0.1, TOWER.base - 0.02],
+    [1.3, 1.6],
+    [1.17, 2.6],
+    [TOWER.waist + 0.04, 3.6],
+    [TOWER.waist, 4.1],
+    [TOWER.waist + 0.04, TOWER.lip.from + 0.05],
+  ].map(([r, y]) => new Vector2(r, y))
+  add('plantWhite', new LatheGeometry(shell, 28).translate(x, 0, z))
+  const lip = [
+    [TOWER.lip.inner, TOWER.lip.from],
+    [TOWER.lip.outer, TOWER.lip.from],
+    [TOWER.lip.outer + 0.02, TOWER.lip.to - 0.06],
+    [TOWER.lip.outer - 0.04, TOWER.lip.to],
+    [TOWER.lip.inner + 0.04, TOWER.lip.to],
+    [TOWER.lip.inner, TOWER.lip.to - 0.06],
+    [TOWER.lip.inner, TOWER.lip.from],
+  ].map(([r, y]) => new Vector2(r, y))
+  add('plantBlue', new LatheGeometry(lip.reverse(), 28).translate(x, 0, z))
+  add('gunmetal', drum(TOWER.lip.inner, TOWER.mouth - 0.02, TOWER.mouth, x, z, TOWER.lip.inner, 20))
+  for (let k = 0; k < TOWER.arches; k++) {
+    const angle = ((k + 0.5) / TOWER.arches) * Math.PI * 2
+    add('gunmetal', extrudeLow(archShape(0.4, 0.58, 4), 0.06, 0).translate(0, 0, TOWER.foot - 0.015).rotateY(angle).translate(x, 0, z))
+  }
+}
 
-// The back: a vent, two lit windows, a pipe arching out of the ground and back
-add('gunmetal', new BoxGeometry(0.34, 0.2, 0.04).translate(-0.4, 0.46, HALL.back - 0.01))
-add('roofGray', ...[0, 1, 2, 3].map((k) => new BoxGeometry(0.28, 0.018, 0.02).translate(-0.4, 0.39 + k * 0.045, HALL.back - 0.035)))
-for (const x of [-0.45, -0.28]) add('lit', new BoxGeometry(0.12, 0.07, 0.02).translate(x, 0.2, HALL.back - 0.005))
+// The turbine hall: its white body, rounded over the top from side to side; the slate roof over it inside a grey rim at its front
+// and back; a grey foot round it
+/** The top of the hall's outline, `out` larger each way, from its right side at `from` up over and down its left side. */
+function hallTop(out: number, from: number): Vector2[] {
+  const width = (HALL.right - HALL.left) / 2 + out
+  const over = roundTop(width * 2, HALL.height + out, HALL.round + out, 6)
+    .getPoints()
+    .filter((point) => point.y > from)
+  return [new Vector2(width, from), ...over, new Vector2(-width, from)]
+}
+const HALL_X = (HALL.left + HALL.right) / 2
+const HALL_Z = (HALL.back + HALL.front) / 2
+const HALL_DEPTH = HALL.front - HALL.back
+add('plantWhite', extrudeLow(roundTop(HALL.right - HALL.left, HALL.height, HALL.round, 6), HALL_DEPTH, 0.04).translate(HALL_X, 0, HALL_Z))
+/** A band over the top of the hall: its outline `out` larger, `thick` deep, from `from` up. */
+function cap(out: number, thick: number, from: number): Shape {
+  const outer = hallTop(out, from)
+  const inner = hallTop(out - thick, from)
+  return new Shape([...outer, ...inner.reverse()])
+}
+add('parkSlate', extrudeLow(cap(0.05, 0.12, HALL.height - HALL.round - 0.2), HALL_DEPTH - 0.1, 0.02).translate(HALL_X, 0, HALL_Z))
+for (const z of [HALL.front, HALL.back]) add('steel', extrudeLow(cap(0.08, 0.2, HALL.height - HALL.round - 0.3), 0.14, 0.03).translate(HALL_X, 0, z))
+add('steel', block(HALL.left - 0.04, HALL.right + 0.04, HALL.back - 0.04, HALL.front + 0.04, 0, 0.12, 0.02, 0.06))
+// The vent on its roof
+const VENT = { x: 0.55, z: -1.3, width: 0.9, depth: 0.7, height: 0.45 } as const
+add('steel', block(VENT.x - VENT.width / 2, VENT.x + VENT.width / 2, VENT.z - VENT.depth / 2, VENT.z + VENT.depth / 2, HALL.height - 0.05, VENT.height, 0.04))
+add(
+  'gunmetal',
+  ...[0, 1, 2, 3].map((k) =>
+    new BoxGeometry(VENT.width * 0.6, 0.035, 0.03).translate(VENT.x, HALL.height + 0.08 + k * 0.08, VENT.z + VENT.depth / 2 + 0.01),
+  ),
+)
+// The fan on its front: a grey ring, dark inside, five blades round a hub
+const FAN_Z = HALL.front + 0.02
+add('steel', extrudeLow(ringShape(FAN.r, FAN.r - 0.14, 28), 0.14, 0.03).translate(FAN.x, FAN.y, FAN_Z + 0.05))
+add('gunmetal', extrudeLow(disc(FAN.r - 0.12, 24), 0.04, 0).translate(FAN.x, FAN.y, FAN_Z))
 add(
   'roofGray',
-  ...[0.12, 0.42].map((x) => drum(0.03, PLINTH, 0.2, x, HALL.back - 0.06, 0.03, 8)),
-  new TorusGeometry(0.15, 0.03, 6, 6, Math.PI).translate(0.27, 0.2, HALL.back - 0.06),
+  ...Array.from({ length: 5 }, (_, k) =>
+    extrudeLow(rounded(0.26, 0.55, 0.12), 0.03, 0.01)
+      .rotateY(0.35)
+      .translate(0, 0.33, 0)
+      .rotateZ((k / 5) * Math.PI * 2 + 0.4)
+      .translate(FAN.x, FAN.y, FAN_Z + 0.07),
+  ),
 )
-
-// The roof: grey boxes with vents, two stacks banded in blue
-/** A box on the roof, `width` × `depth` round (x, z), `height` high, its vent on its front. */
-function roofBox(colour: string, x: number, z: number, width: number, depth: number, height: number) {
-  add(colour, slab(width, depth, 0.03, HALL.top, height, 0.015, x, z))
-  add(colour === 'gunmetal' ? 'roofGray' : 'gunmetal', ...[0, 1, 2].map((k) => new BoxGeometry(width * 0.55, 0.012, 0.015).translate(x, HALL.top + height * 0.3 + k * height * 0.2, z + depth / 2 + 0.005)))
-}
-roofBox('roofGray', -0.18, -0.12, 0.58, 0.46, 0.17)
-roofBox('gunmetal', -0.68, -0.2, 0.3, 0.28, 0.1)
-roofBox('gunmetal', 0.56, 0.12, 0.3, 0.24, 0.1)
-add('gunmetal', slab(0.18, 0.14, 0.02, HALL.top + 0.17, 0.05, 0.01, -0.18, -0.12))
-for (const { x, z } of STACKS) {
-  const bands: [string, number, number][] = [
-    ['plantWhite', HALL.top, 0.92],
-    ['plantBlue', 0.92, 1.03],
-    ['plantWhite', 1.03, 1.2],
-    ['plantBlue', 1.2, 1.3],
-    ['plantWhite', 1.3, STACK_TOP],
-  ]
-  const radius = (y: number) => 0.13 - ((y - HALL.top) / (STACK_TOP - HALL.top)) * 0.03
-  for (const [colour, from, to] of bands) add(colour, drum(radius(from), from, to, x, z, radius(to), 12))
-  add('gunmetal', extrudeLow(ringShape(0.105, 0.075, 12), 0.03, 0.008).rotateX(-Math.PI / 2).translate(x, STACK_TOP, z))
-  add('coal', extrudeLow(disc(0.08, 12), 0.01, 0).rotateX(-Math.PI / 2).translate(x, STACK_TOP - 0.03, z))
-}
-
-// The tanks at the left, white banded in blue; a grey pipe from the back one to the hall, a blue one from the front one to the ground
-const TANK = { x: -1.17, r: 0.19, top: 0.54 } as const
-for (const z of [0.2, -0.22]) {
-  add('plantWhite', drum(TANK.r, PLINTH, TANK.top, TANK.x, z, TANK.r, 14), drum(TANK.r - 0.02, TANK.top, TANK.top + 0.05, TANK.x, z, TANK.r - 0.08, 14))
-  add('plantBlue', drum(TANK.r + 0.006, 0.36, 0.41, TANK.x, z, TANK.r + 0.006, 14))
-  add('roofGray', drum(0.035, TANK.top + 0.05, TANK.top + 0.08, TANK.x, z, 0.035, 8))
-}
-const GREY_PIPE = { r: 0.035, bend: 0.06, z: -0.22, y: 0.84 } as const
+add('gunmetal', extrudeLow(disc(0.17, 12), 0.1, 0.03).translate(FAN.x, FAN.y, FAN_Z + 0.1))
+// A row of three windows down its right side, in a grey frame
+// Their glass under the band over the hall's top, whose side it would otherwise lie on
+const WINDOWS = { z: -0.45, y: 1.48, pane: 0.36, height: 0.42, gap: 0.06 } as const
+const frame = WINDOWS.pane * 3 + WINDOWS.gap * 4
+add('steel', new BoxGeometry(0.04, WINDOWS.height + WINDOWS.gap * 2, frame).translate(HALL.right + 0.02, WINDOWS.y, WINDOWS.z))
 add(
-  'roofGray',
-  drum(GREY_PIPE.r, TANK.top + 0.04, GREY_PIPE.y - GREY_PIPE.bend, TANK.x, GREY_PIPE.z, GREY_PIPE.r, 8),
-  new TorusGeometry(GREY_PIPE.bend, GREY_PIPE.r, 6, 3, Math.PI / 2).rotateZ(Math.PI / 2).translate(TANK.x + GREY_PIPE.bend, GREY_PIPE.y - GREY_PIPE.bend, GREY_PIPE.z),
-  new CylinderGeometry(GREY_PIPE.r, GREY_PIPE.r, -0.68 - (TANK.x + GREY_PIPE.bend), 8, 1, true)
-    .rotateZ(Math.PI / 2)
-    .translate((-0.68 + TANK.x + GREY_PIPE.bend) / 2, GREY_PIPE.y, GREY_PIPE.z),
-  drum(GREY_PIPE.r, HALL.top + 0.1, GREY_PIPE.y, -0.68, GREY_PIPE.z, GREY_PIPE.r, 8),
+  'glass',
+  ...[-1, 0, 1].map((k) =>
+    new BoxGeometry(0.03, WINDOWS.height, WINDOWS.pane).translate(HALL.right + 0.035, WINDOWS.y, WINDOWS.z + k * (WINDOWS.pane + WINDOWS.gap)),
+  ),
 )
-const BLUE_PIPE = { r: 0.04, bend: 0.07, x: -0.97, z: 0.3, y: 0.32 } as const
+
+// The pipes: out of the hall's front, bending down into the tank; the tank lying in front, white banded in blue, round at its ends
+const TANK_Y = TANK.r + 0.03
+for (const x of PIPES.xs) {
+  const bendZ = TANK.z - PIPES.bend
+  add(
+    'plantGray',
+    rod([x, PIPES.y, HALL.front], [x, PIPES.y, bendZ], PIPES.r, 12),
+    new TorusGeometry(PIPES.bend, PIPES.r, 8, 6, Math.PI / 2).rotateY(-Math.PI / 2).translate(x, PIPES.y - PIPES.bend, bendZ),
+    rod([x, PIPES.y - PIPES.bend, TANK.z], [x, TANK_Y + TANK.r - 0.02, TANK.z], PIPES.r, 12),
+    new CylinderGeometry(PIPES.r + 0.04, PIPES.r + 0.04, 0.14, 12).rotateX(Math.PI / 2).translate(x, PIPES.y, HALL.front + 0.07),
+  )
+  add('steel', drum(PIPES.r + 0.05, TANK_Y + TANK.r - 0.06, TANK_Y + TANK.r + 0.1, x, TANK.z, PIPES.r + 0.05, 12))
+}
+/** A piece of the tank between `from` and `to` along x, of `radius`. */
+const tankPiece = (from: number, to: number, radius: number) =>
+  drum(radius, from, to, 0, 0, radius, 24, true).rotateZ(-Math.PI / 2).translate(0, TANK_Y, TANK.z)
+const NECK = { from: -0.6, to: -0.3, r: TANK.r - 0.08 } as const
+add('plantWhite', tankPiece(TANK.left, NECK.from, TANK.r), tankPiece(NECK.to, TANK.right, TANK.r), tankPiece(NECK.from, NECK.to, NECK.r))
+add('plantBlue', tankPiece(-1.35, -1.05, TANK.r + 0.03), tankPiece(0.1, 0.35, TANK.r + 0.03))
+// Its ends, round
+add(
+  'plantWhite',
+  new SphereGeometry(TANK.r, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.45, 1).rotateZ(-Math.PI / 2).translate(TANK.right, TANK_Y, TANK.z),
+)
 add(
   'plantBlue',
-  drum(BLUE_PIPE.r, PLINTH, BLUE_PIPE.y - BLUE_PIPE.bend, BLUE_PIPE.x, BLUE_PIPE.z, BLUE_PIPE.r, 8),
-  new TorusGeometry(BLUE_PIPE.bend, BLUE_PIPE.r, 6, 3, Math.PI / 2).translate(BLUE_PIPE.x - BLUE_PIPE.bend, BLUE_PIPE.y - BLUE_PIPE.bend, BLUE_PIPE.z),
-  new CylinderGeometry(BLUE_PIPE.r, BLUE_PIPE.r, 0.06, 8, 1, true).rotateZ(Math.PI / 2).translate(BLUE_PIPE.x - BLUE_PIPE.bend - 0.03, BLUE_PIPE.y, BLUE_PIPE.z),
+  new SphereGeometry(TANK.r, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.45, 1).rotateZ(Math.PI / 2).translate(TANK.left, TANK_Y, TANK.z),
 )
 
-// The coal bunker: low walls, hazard stripes on its front, the blue chute coming down over it off the hall on two legs
-add('plantGray', blockLow(frameShape(BUNKER.halfWidth * 2 + 0.1, BUNKER.halfDepth * 2 + 0.1, 0.03, 0.05), PLINTH, BUNKER.wall, 0.01).translate(BUNKER.x, 0, BUNKER.z))
-add('coal', slab(BUNKER.halfWidth * 2, BUNKER.halfDepth * 2, 0.02, PLINTH, 0.01, 0, BUNKER.x, BUNKER.z))
-const FRONT_WALL = BUNKER.z + BUNKER.halfDepth + 0.05
-add('hazardYellow', new BoxGeometry(0.4, 0.07, 0.015).translate(BUNKER.x, PLINTH + 0.1, FRONT_WALL + 0.005))
-add('charcoal', ...[-3, -2, -1, 0, 1, 2, 3].map((k) => new BoxGeometry(0.02, 0.09, 0.016).rotateZ(-0.6).translate(BUNKER.x + k * 0.05, PLINTH + 0.1, FRONT_WALL + 0.008)))
-const CHUTE = { from: HALL.right - 0.02, to: BUNKER.x + BUNKER.halfWidth + 0.05, high: 0.64, low: 0.4, z: 0.14, width: 0.4 } as const
-const chuteLength = Math.hypot(CHUTE.to - CHUTE.from, CHUTE.high - CHUTE.low)
-const chuteTilt = -Math.atan2(CHUTE.high - CHUTE.low, CHUTE.to - CHUTE.from)
-const chuteAt = (along: number, up: number, out: number, geometry: BufferGeometry) =>
-  geometry.translate(along, up, out).rotateZ(chuteTilt).translate((CHUTE.from + CHUTE.to) / 2, (CHUTE.high + CHUTE.low) / 2, CHUTE.z)
-add('plantBlue', chuteAt(0, 0, 0, new BoxGeometry(chuteLength, 0.045, CHUTE.width)), ...[-1, 1].map((side) => chuteAt(0, 0.03, (side * CHUTE.width) / 2, new BoxGeometry(chuteLength, 0.06, 0.03))))
-add('plantBlue', ...[0.2, 0.4, 0.6, 0.8].map((at) => chuteAt(chuteLength * (at - 0.5), 0.028, 0, new BoxGeometry(0.012, 0.012, CHUTE.width - 0.02))))
-add('roofGray', ...[CHUTE.z - CHUTE.width / 2 + 0.03, CHUTE.z + CHUTE.width / 2 - 0.03].map((z) => drum(0.02, PLINTH + BUNKER.wall, CHUTE.low, CHUTE.to - 0.05, z, 0.02, 6)))
+// The office: white walls, a blue rim round its slate roof, a vent on it; its door with a step and two windows on its right side
+add('plantWhite', block(OFFICE.left, OFFICE.right, OFFICE.back, OFFICE.front, 0, OFFICE.height, 0.04))
+add('plantBlue', block(OFFICE.left - 0.06, OFFICE.right + 0.06, OFFICE.back - 0.06, OFFICE.front + 0.06, OFFICE.height - 0.04, 0.2, 0.05, 0.12))
+add('parkSlate', block(OFFICE.left + 0.1, OFFICE.right - 0.1, OFFICE.back + 0.1, OFFICE.front - 0.1, OFFICE.height + 0.1, 0.07, 0.01))
+add('steel', block(1.95, 2.45, 1.05, 1.45, OFFICE.height + 0.15, 0.3, 0.03))
+add('gunmetal', ...[0, 1, 2].map((k) => new BoxGeometry(0.3, 0.03, 0.02).translate(2.2, OFFICE.height + 0.24 + k * 0.07, 1.46)))
+add('gunmetal', extrudeLow(rounded(0.44, 0.95, 0.03), 0.05, 0.015).rotateY(Math.PI / 2).translate(OFFICE.right + 0.01, 0.06 + 0.475, 1.72))
+add('steel', drum(0.025, 0.46, 0.62, OFFICE.right + 0.05, 1.58, 0.025, 6))
+add('plantWhite', block(OFFICE.right, OFFICE.right + 0.3, 1.45, 2.0, 0, 0.06, 0.015, 0.03))
+for (const z of [0.72, 1.18]) {
+  add('steel', new BoxGeometry(0.04, 0.5, 0.42).translate(OFFICE.right + 0.01, 0.78, z))
+  add('glass', new BoxGeometry(0.03, 0.4, 0.32).translate(OFFICE.right + 0.025, 0.78, z))
+}
+
+// The domed house: white walls, a grey band, the blue dome ribbed, a white ball on a grey stem; an arched door on its right
+add('plantWhite', drum(DOME.r, 0, DOME.wall, DOME.x, DOME.z, DOME.r, 32))
+add('steel', blockLow(disc(DOME.r + 0.07, 32), DOME.wall - 0.02, 0.18, 0.05).translate(DOME.x, 0, DOME.z))
+const DOME_FOOT = DOME.wall + 0.14
+const DOME_TOP = { r: DOME.r - 0.06, height: 0.95 } as const
+add(
+  'plantBlue',
+  new SphereGeometry(DOME_TOP.r, 28, 8, 0, Math.PI * 2, 0, Math.PI / 2)
+    .scale(1, DOME_TOP.height / DOME_TOP.r, 1)
+    .translate(DOME.x, DOME_FOOT, DOME.z),
+)
+add(
+  'plantBlue',
+  ...Array.from({ length: 6 }, (_, k) =>
+    new TorusGeometry(DOME_TOP.r + 0.005, 0.025, 4, 6, Math.PI / 2)
+      .scale(1, DOME_TOP.height / DOME_TOP.r, 1)
+      .rotateY((k / 6) * Math.PI * 2 + 0.3)
+      .translate(DOME.x, DOME_FOOT, DOME.z),
+  ),
+)
+add('steel', drum(0.07, DOME_FOOT + DOME_TOP.height - 0.05, DOME_FOOT + DOME_TOP.height + 0.35, DOME.x, DOME.z, 0.06, 8))
+add('plantWhite', new SphereGeometry(0.22, 14, 10).translate(DOME.x, DOME_FOOT + DOME_TOP.height + 0.5, DOME.z))
+add('gunmetal', extrudeLow(archShape(0.55, 0.9, 5), 0.08, 0.02).rotateY(Math.PI / 2).translate(DOME.x + DOME.r - 0.02, 0, DOME.z + 0.15))
+
+// The lattice tower: four legs leaning in, rings of bars and crossed braces between them, a deck, a drum and an aerial on top
+/** A leg's point `y` up, on the side (sx, sz) of the tower's middle. */
+const corner = (y: number, [sx, sz]: readonly [number, number]) => {
+  const half = LATTICE.foot + ((LATTICE.top - LATTICE.foot) * y) / LATTICE.deck
+  return [LATTICE.x + sx * half, y, LATTICE.z + sz * half] as const
+}
+const CORNERS = [
+  [-1, -1],
+  [1, -1],
+  [1, 1],
+  [-1, 1],
+] as const
+const LEVELS = [0, 1.3, 2.6, 3.9, LATTICE.deck]
+CORNERS.forEach((a, side) => {
+  const b = CORNERS[(side + 1) % CORNERS.length]!
+  add('steel', bar(corner(0, a), corner(LATTICE.deck, a), 0.12))
+  LEVELS.forEach((y, level) => {
+    if (level > 0) add('steel', bar(corner(y, a), corner(y, b), 0.08))
+    const up = LEVELS[level + 1]
+    if (up !== undefined) add('steel', bar(corner(y, a), corner(up, b), 0.06), bar(corner(y, b), corner(up, a), 0.06))
+  })
+})
+add('steel', blockLow(rounded(LATTICE.top * 2 + 0.3, LATTICE.top * 2 + 0.3, 0.1), LATTICE.deck, 0.14, 0.04).translate(LATTICE.x, 0, LATTICE.z))
+add(
+  'steel',
+  drum(0.2, LATTICE.deck + 0.14, LATTICE.deck + 0.5, LATTICE.x, LATTICE.z, 0.14, 12),
+  drum(0.05, LATTICE.deck + 0.5, LATTICE.aerial, LATTICE.x, LATTICE.z, 0.04, 8),
+)
+add('steel', new SphereGeometry(0.09, 10, 6).translate(LATTICE.x, LATTICE.aerial, LATTICE.z))
+
+// The coal yard: a pad and low walls round it, open at the front; the coal is the city's
+// The pad's sides under its walls lie inside them: never in one plane with their outsides
+const PAD_IN = YARD.wall / 4
+add('steel', block(YARD.x - YARD.half + PAD_IN, YARD.x + YARD.half - PAD_IN, YARD.z - YARD.half + PAD_IN, YARD.z + YARD.half, 0, 0.05, 0.01, 0.06))
+add(
+  'plantGray',
+  block(YARD.x - YARD.half, YARD.x - YARD.half + 0.12, YARD.z - YARD.half, YARD.z + YARD.half, 0, YARD.wall, 0.02, 0.03),
+  block(YARD.x + YARD.half - 0.12, YARD.x + YARD.half, YARD.z - YARD.half, YARD.z + YARD.half, 0, YARD.wall, 0.02, 0.03),
+  block(YARD.x - YARD.half, YARD.x + YARD.half, YARD.z - YARD.half, YARD.z - YARD.half + 0.12, 0, YARD.wall, 0.02, 0.03),
+)
+
+// The footprint's middle on the origin: every part, and what the city reads off the model, moved by as much
+const all = new Box3()
+for (const geometries of parts.values())
+  for (const geometry of geometries) {
+    geometry.computeBoundingBox()
+    all.union(geometry.boundingBox!)
+  }
+const SHIFT = { x: -(all.min.x + all.max.x) / 2, z: -(all.min.z + all.max.z) / 2 } as const
+for (const geometries of parts.values()) for (const geometry of geometries) geometry.translate(SHIFT.x, 0, SHIFT.z)
+
+/** The cooling towers' mouths, where the smoke comes out: where each stands, and how high (m, as modelled). */
+export const STACKS = TOWERS.map(({ x, z }) => ({ x: x + SHIFT.x, z: z + SHIFT.z }))
+export const STACK_TOP = TOWER.mouth
+/** The coal yard, inside its walls: its middle, half its width and depth, and its walls' height (as modelled). */
+export const BUNKER = { x: YARD.x + SHIFT.x, z: YARD.z + SHIFT.z, halfWidth: YARD.half - 0.15, halfDepth: YARD.half - 0.15, wall: YARD.wall } as const
 
 /** The parts of each colour as one geometry; built once. */
 const merged = [...parts].map(([key, geometries]) => {
-  for (const geometry of geometries) geometry.deleteAttribute('uv')
+  for (const geometry of geometries) {
+    geometry.deleteAttribute('uv')
+    geometry.deleteAttribute('uv1')
+  }
   return [key, mergeGeometries(geometries.map((geometry) => (geometry.index ? geometry.toNonIndexed() : geometry)))] as const
 })
-const MATERIAL = (key: string) => (key === 'lit' ? glow('noteYellow', 0.7) : toy(key as RetroColor))
+const MATERIAL = (key: string) => (key === 'glass' ? toy('powderBlue') : toy(key as RetroColor))
 
-/** The coal power plant: a grey hall with a great fan in a blue arch, two banded stacks, tanks at its left and a coal bunker at its right. */
+/** The power plant: two cooling towers, a turbine hall with a great fan, a tank, an office, a domed house and a lattice tower. */
 export function PowerPlant(props: GroupProps) {
   return (
     <group {...props}>
       {merged.map(([key, geometry]) => (
-        <mesh key={key} geometry={geometry} material={MATERIAL(key)} userData={key === 'lit' ? LIGHTS : undefined} castShadow={key === 'plantGray'} receiveShadow={key === 'roofGray'} />
+        <mesh
+          key={key}
+          geometry={geometry}
+          material={MATERIAL(key)}
+          userData={key === 'glass' ? LIGHTS : undefined}
+          castShadow={key === 'plantWhite'}
+          receiveShadow={key === 'steel'}
+        />
       ))}
     </group>
   )

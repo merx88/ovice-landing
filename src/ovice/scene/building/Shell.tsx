@@ -6,6 +6,7 @@ import { tokens } from '../../theme/tokens'
 import { extrudeRounded, roundedFrameShape, roundedRectShape } from '../geometry'
 import { glossy, matte } from '../materials'
 import { RetroGlassRun, RetroShell } from './RetroShell'
+import { LAYERS_ALIKE } from './StaticMerge'
 import { glass, toy } from '../retro/materials'
 import { FLOOR_PLATE, GLASS_HEIGHT, LIFT, LIFT_LANDING_MIDDLE, RAILS, ROOM, WINDOWS, type GlassRun } from './shellSpec'
 
@@ -15,6 +16,8 @@ const { wallHeight: WALL_HEIGHT, wallThickness: WALL } = ROOM
 
 /** Glass: clear enough to see the room through, with enough of a tint to be seen itself. */
 const clearGlass = new MeshPhysicalMaterial({ color: tokens.skyblue, transparent: true, opacity: 0.1, roughness: 0.1, depthWrite: false })
+// Its layers blend alike in any order: a floor's panes are drawn in one go (`LAYERS_ALIKE`)
+clearGlass.userData = { ...LAYERS_ALIKE }
 
 /** The colors of a floor of the building: its floor, its walls, and the band under its floor. */
 export interface FloorTint {
@@ -96,7 +99,7 @@ const DOOR_LEAF = 0.05
 const handleGeometry = extrudeRounded(roundedFrameShape(0.08, 0.3, 0.04, 0.02), 0.03, 0.005)
 
 /** A stretch of glass wall: panes in a thin black frame. */
-export function GlassWall({ run, retro = false }: { run: GlassRun; retro?: boolean }) {
+function GlassWall({ run, retro = false }: { run: GlassRun; retro?: boolean }) {
   // In the RetroFuture look: the cubicle divider's graphite frame and blue glass.
   const frame = retro ? toy('graphite') : glossy(tokens.black)
   const pane = retro ? glass('paneBlue', 0.32) : clearGlass

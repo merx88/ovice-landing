@@ -4,13 +4,18 @@
 // lumps, never single leaves.
 import { BoxGeometry, ExtrudeGeometry, Float32BufferAttribute, IcosahedronGeometry, Path, Shape, type BufferGeometry } from 'three'
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { fittingBevel } from '../../geometry'
+
+/** How many pieces a curve of a shape is cut in (as `ExtrudeGeometry` takes it). */
+const CURVE_PIECES = 2
 
 /**
  * `shape` extruded along z to `depth` in all, centred on z = 0, its edges rounded by `bevel` without growing
- * it: a curve in 4 pieces, a rounded edge in 1 or 2, and one step along its depth.
+ * it: a curve in 4 pieces, a rounded edge in 1 or 2, and one step along its depth. Never rounded by more than
+ * its outline can be drawn in (`fittingBevel`): its top would fold over itself, two faces in one plane.
  */
 export function extrudeLow(shape: Shape, depth: number, bevel: number): BufferGeometry {
-  const round = Math.max(0, Math.min(bevel, depth / 2 - 0.001))
+  const round = Math.max(0, Math.min(fittingBevel(shape, bevel, CURVE_PIECES), depth / 2 - 0.001))
   const straight = depth - round * 2
   const geometry = new ExtrudeGeometry(shape, {
     depth: straight,
@@ -19,8 +24,8 @@ export function extrudeLow(shape: Shape, depth: number, bevel: number): BufferGe
     bevelThickness: round,
     bevelSize: round,
     bevelOffset: -round,
-    bevelSegments: round < 0.03 ? 1 : 2,
-    curveSegments: 4,
+    bevelSegments: 1,
+    curveSegments: CURVE_PIECES,
   })
   geometry.translate(0, 0, -straight / 2)
   return toCreasedNormals(geometry, Math.PI / 5)
@@ -72,17 +77,17 @@ function circleOn<T extends Path>(path: T, radius: number, steps: number, x = 0,
 }
 
 /** A disc of `radius`, cut in `steps` straight pieces (an extrusion would cut a whole circle in 4). */
-export const disc = (radius: number, steps = 16): Shape => circleOn(new Shape(), radius, steps)
+export const disc = (radius: number, steps = 10): Shape => circleOn(new Shape(), radius, steps)
 
 /** A flat ring: a disc of `outer` with a hole of `inner`. */
-export function ringShape(outer: number, inner: number, steps = 16): Shape {
+export function ringShape(outer: number, inner: number, steps = 10): Shape {
   const shape = disc(outer, steps)
   shape.holes.push(circleOn(new Path(), inner, steps, 0, 0, true))
   return shape
 }
 
 /** An arch, its foot's middle on the origin: straight sides `height` high to the top of a half circle across `width`, in `steps` pieces. */
-export function archShape(width: number, height: number, steps = 8): Shape {
+export function archShape(width: number, height: number, steps = 6): Shape {
   const r = width / 2
   const shape = new Shape()
   shape.moveTo(-r, 0)

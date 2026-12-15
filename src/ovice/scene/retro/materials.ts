@@ -21,7 +21,18 @@ export function glass(color: RetroColor = 'sky', opacity = 0.55): MeshPhysicalMa
   const key = `${color}:${opacity}`
   let material = glasses.get(key)
   if (!material) {
-    material = new MeshPhysicalMaterial({ color: RETRO[color], roughness: 0.15, metalness: 0, transparent: true, opacity, clearcoat: 1, clearcoatRoughness: 0.1, depthWrite: false })
+    material = new MeshPhysicalMaterial({
+      color: RETRO[color],
+      roughness: 0.15,
+      metalness: 0,
+      transparent: true,
+      opacity,
+      clearcoat: 1,
+      clearcoatRoughness: 0.1,
+      depthWrite: false,
+    })
+    // Its layers blend alike in any order: a floor's panes of it are drawn in one go (`LAYERS_ALIKE`)
+    material.userData.layersAlike = true
     glasses.set(key, material)
   }
   return material

@@ -14,6 +14,51 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
 
 const CREASE_ANGLE = Math.PI / 5
 
+/**
+ * How far in (m) the outline of `shape`, its curves cut in `pieces`, can be drawn before a side of it shrinks
+ * to nothing and the face cut by it folds over itself. A rounded edge's top (`bevelOffset`) is its outline
+ * drawn in by the rounding, and each side of it shrinks by as much at each of its corners as the corner
+ * turns (`tan` of half the turn): a corner cut off by a centimetre under a rounding of two folds the top over
+ * itself, two faces in one plane, and spikes stick out where they cross.
+ */
+export function insetReach(shape: Shape, pieces: number): number {
+  const { shape: outline, holes } = shape.extractPoints(pieces)
+  let reach = Infinity
+  for (const contour of [outline, ...holes]) {
+    const points = contour.filter((point, at) => point.distanceTo(contour[(at + 1) % contour.length]) > 1e-9)
+    const count = points.length
+    if (count < 3) continue
+    // Walked with what is solid on the left: the outline anticlockwise, a hole clockwise
+    let twice = 0
+    points.forEach((point, at) => (twice += point.x * points[(at + 1) % count].y - points[(at + 1) % count].x * point.y))
+    const solidLeft = contour === outline ? twice > 0 : twice < 0
+    const turn = (at: number) => {
+      const [before, here, after] = [points[(at + count - 1) % count], points[at], points[(at + 1) % count]]
+      const angle = Math.atan2(after.y - here.y, after.x - here.x) - Math.atan2(here.y - before.y, here.x - before.x)
+      const wrapped = Math.atan2(Math.sin(angle), Math.cos(angle))
+      return solidLeft ? wrapped : -wrapped
+    }
+    for (let at = 0; at < count; at++) {
+      const shrink = Math.tan(turn(at) / 2) + Math.tan(turn((at + 1) % count) / 2)
+      if (shrink > 1e-9) reach = Math.min(reach, points[at].distanceTo(points[(at + 1) % count]) / shrink)
+    }
+  }
+  return reach
+}
+
+/** How much of what an outline can be drawn in a rounding that would fold it takes: each side is left a tenth of its length, not a sliver. */
+const FOLD_MARGIN = 0.9
+
+/**
+ * `bevel`, or less where `shape` (its curves cut in `pieces`) cannot be drawn in so far (`insetReach`): never
+ * more than it can be rounded by without folding. A rounding that fits is left as it is.
+ */
+export function fittingBevel(shape: Shape, bevel: number, pieces: number): number {
+  if (bevel <= 0) return bevel
+  const reach = insetReach(shape, pieces)
+  return bevel <= reach ? bevel : reach * FOLD_MARGIN
+}
+
 /** Traces a rounded rectangle centred on the origin onto `path`. */
 function traceRoundedRect<T extends Path>(path: T, width: number, height: number, radius: number): T {
   const x = width / 2
@@ -54,18 +99,13 @@ export function roundSegments(radius: number, wanted: number): number {
   return Math.min(wanted, shown)
 }
 
-/** `profile` turned round the y axis in as many sides as `wanted`, or as few as its widest point shows (see `roundSegments`). */
-export function turned(profile: Vector2[], wanted: number): LatheGeometry {
-  return new LatheGeometry(profile, roundSegments(Math.max(...profile.map((point) => Math.abs(point.x))), wanted))
-}
-
 /**
  * How finely an extrusion is rounded, by how large it is: a small part (a
  * book, a key, a label) is a few pixels on the screen, and its corners and
  * edges need a few facets where a table top's need many. A floor is thousands
  * of such parts, and most of its triangles were in their rounding.
  */
-export function detailOf(shape: Shape, bevel: number): { bevelSegments: number; curveSegments: number } {
+function detailOf(shape: Shape, bevel: number): { bevelSegments: number; curveSegments: number } {
   const points = shape.getPoints(1)
   let minX = Infinity
   let maxX = -Infinity
@@ -86,9 +126,12 @@ export function detailOf(shape: Shape, bevel: number): { bevelSegments: number; 
 
 /**
  * Extrudes `shape` along z to a total of `depth`, centred on z = 0, rounding
- * every edge by `bevel` without growing the outline.
+ * every edge by `wanted` without growing the outline: by less where the outline
+ * cannot be drawn in so far without folding (`fittingBevel`).
  */
-export function extrudeRounded(shape: Shape, depth: number, bevel: number): BufferGeometry {
+export function extrudeRounded(shape: Shape, depth: number, wanted: number): BufferGeometry {
+  const detail = detailOf(shape, wanted)
+  const bevel = fittingBevel(shape, wanted, detail.curveSegments)
   const straight = depth - bevel * 2
   const geometry = new ExtrudeGeometry(shape, {
     depth: straight,
@@ -96,13 +139,13 @@ export function extrudeRounded(shape: Shape, depth: number, bevel: number): Buff
     bevelThickness: bevel,
     bevelSize: bevel,
     bevelOffset: -bevel,
-    ...detailOf(shape, bevel),
+    ...detail,
   })
   geometry.translate(0, 0, -straight / 2)
   return toCreasedNormals(geometry, CREASE_ANGLE)
 }
 
-export interface TubeOptions {
+interface TubeOptions {
   closed?: boolean
   tubularSegments?: number
   radialSegments?: number
@@ -124,23 +167,6 @@ export function roundedLoopPoints(width: number, height: number, radius: number,
     .getSpacedPoints(count)
     .slice(0, count)
     .map((point) => new Vector3(point.x, point.y, 0))
-}
-
-/**
- * Evenly spaced points along an upside-down U: up the left leg, over a half
- * circle of `radius`, down the right leg.
- */
-export function archPoints(radius: number, legLength: number, arcSegments = 24): Vector3[] {
-  const spacing = (Math.PI * radius) / arcSegments
-  const legSegments = Math.round(legLength / spacing)
-  const leg = Array.from({ length: legSegments }, (_, i) => (i / legSegments) * legLength)
-  const points = leg.map((y) => new Vector3(-radius, y, 0))
-  for (let i = 0; i <= arcSegments; i++) {
-    const angle = Math.PI - (i / arcSegments) * Math.PI
-    points.push(new Vector3(Math.cos(angle) * radius, legLength + Math.sin(angle) * radius, 0))
-  }
-  points.push(...leg.reverse().map((y) => new Vector3(radius, y, 0)))
-  return points
 }
 
 /**

@@ -7,3 +7,10 @@
 - 여기 파일은 되도록 고치지 않는다. 랜딩에서 필요한 것은 바깥(`src/scene/` 등)에서 감싸서 쓴다.
 - 앱이 바뀌어 다시 가져올 때는 같은 파일 목록을 앱에서 다시 복사한다.
 - 다음 장면(건물 밖, 건물 네 채, 도시)을 만들 때 `scene/city/` 등이 더 들어온다.
+
+## 2026-12-16 부분 갈아끼우기
+
+소유자 요청으로 새 Claude 건물(돔 지붕 홀), 새 발전소, 새 엘리베이터만 앱(커밋 `54afa64`)에서 다시 가져왔다:
+`scene/city/buildings/{ClaudeBuilding,PowerPlant,low}`, `scene/city/bake`, `scene/building/{Lift,Floor,StaticMerge,Shell}`,
+`scene/{geometry,demand}`, `scene/retro/{palette,materials}`. 옛 `scene/building/Elevator.tsx`는 앱에서 `Lift.tsx`로 합쳐져 지웠다.
+나머지 파일은 아직 예전(`b8bc176`) 그대로다. `character/outfits.ts`에는 랜딩 주인공용 `silver`를 더했다.

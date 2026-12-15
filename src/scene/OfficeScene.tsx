@@ -222,8 +222,8 @@ function Building({ floorNames }: { floorNames: FloorNames }) {
     return at.scene >= 3 || (at.scene === 2 && at.t > 0.5)
   })
   const underground = useStore(progress, (s) => sceneAt(s.p).scene < 4)
-  // 겉벽 지붕이 거의 다 올라오면(90%) 속은 그리지 않는다: 리프트 기둥이 겉벽 밖으로 삐져나와 보이지 않게.
-  const inside = useStore(progress, (s) => shellRiseAt(s.p) < 0.9)
+  // 겉벽이 70% 올라오면 속은 그리지 않는다: 새 Claude 건물(돔 지붕 홀)은 낮고 넓어서, 더 늦으면 층 벽·리프트 기둥이 밖으로 삐져나온다.
+  const inside = useStore(progress, (s) => shellRiseAt(s.p) < 0.7)
   return (
     <>
       <group visible={inside}>

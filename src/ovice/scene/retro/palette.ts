@@ -47,11 +47,12 @@ export const RETRO = {
   floorPink: '#F59AC2',
   floorMint: '#6FD3AE',
   floorLavender: '#B9A2F2',
+  floorLime: '#B2D96A',
   /** The Claude building's floors: Claude's own orange, softened. */
   floorApricot: '#F8B07A',
   /** The city's trees: a broadleaf's bright crown, the evergreens' deep green, and the trunks' brown. */
-  treeLime: '#86E02A',
-  treeGreen: '#2F8A3A',
+  treeLime: '#8CC64C',
+  treeGreen: '#3D7F47',
   treeTrunk: '#8A5A34',
   coral: '#F47B78',
   lavender: '#C6A4F0',
@@ -101,6 +102,30 @@ export const RETRO = {
   plantGray: '#B8B9BE',
   plantWhite: '#E8E8EA',
   plantBlue: '#2F6FD9',
+  /**
+   * The districts' park props (2026-12-08 sheets: the vegetable garden to the rocket): their cream, orange, slate
+   * blue and charcoal; wood, soil and the greens of what grows; water; the statue's gold; the sun and the planets.
+   */
+  parkCream: '#EADAC6',
+  parkCreamShade: '#D8C4AC',
+  parkOrange: '#F07A1E',
+  parkSlate: '#7890A0',
+  parkSlateDark: '#5E7482',
+  parkCharcoal: '#5A5A56',
+  parkWood: '#C0905E',
+  parkSoil: '#603C30',
+  parkLeaf: '#8CC452',
+  parkLeafDark: '#5E9A38',
+  parkWater: '#8DB8D6',
+  parkGold: '#E0A83A',
+  parkGoldShade: '#C88A24',
+  sunYellow: '#FCC650',
+  sunOrange: '#F8962C',
+  planetMars: '#D2573A',
+  planetVenus: '#E8C27A',
+  planetSaturn: '#E0A452',
+  planetNeptune: '#5E86C4',
+  planetMercury: '#7E909C',
 } as const
 
 export type RetroColor = keyof typeof RETRO
