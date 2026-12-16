@@ -7,7 +7,9 @@ import { lazy, Suspense, useEffect, useRef, type CSSProperties } from 'react'
 import type { Content, StoryText } from '../content'
 import { ComingSoon } from './ComingSoon'
 import { progress } from '../story/progress'
-import { heroTextOpacity, scene2TextOpacity, scene3TextOpacity, scene4TextOpacity, scene5TextOpacity, skillsTextOpacity, snapAt, STORY } from '../story/timeline'
+import { heroTextOpacity, scene2TextOpacity, scene3TextOpacity, scene4TextOpacity, scene5TextOpacity, skillCompanyAt, skillsTextOpacity, snapAt, STORY } from '../story/timeline'
+import { SKILL_COMPANIES, starsLabel } from '../story/skills'
+import { useStore } from 'zustand'
 import { NUDGE_AFTER, nudgeWanted } from '../story/nudge'
 import { useReducedMotion } from '../useReducedMotion'
 
@@ -35,6 +37,32 @@ function SceneText({ text, layerRef, id, children }: { text: StoryText; layerRef
         </div>
       </div>
     </div>
+  )
+}
+
+/** 도구 회사 세 곳 칩: 지금 들여다보는 회사가 주황으로 켜진다(몇 번째인지 알려 주는 단계 표시). */
+function CompanyChips({ content }: { content: Content }) {
+  const index = useStore(progress, (s) => skillCompanyAt(s.p).index)
+  const lang = content.langSwitch.hreflang === 'en' ? 'ko' : 'en'
+  return (
+    <ol className="mt-5 flex flex-wrap gap-2">
+      {SKILL_COMPANIES.map((company, i) => {
+        const on = i === index
+        return (
+          <li
+            key={company.id}
+            aria-current={on ? 'step' : undefined}
+            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold motion-safe:transition-colors motion-safe:duration-300 md:text-sm ${on ? 'bg-accent text-white' : 'bg-bubble text-ink-soft'}`}
+          >
+            <span>{company.name}</span>
+            <span className={`font-normal ${on ? 'text-white/85' : 'text-ink-soft/80'}`}>
+              <span className="sr-only">{content.githubStars} </span>
+              <span aria-hidden>★</span> {starsLabel(company.stars, lang)}
+            </span>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
@@ -142,7 +170,9 @@ export function Story({ content }: { content: Content }) {
         <SceneText text={content.scene4} layerRef={scene4Layer} id="scene4-title" />
 
         {/* 도구 회사 안 */}
-        <SceneText text={content.skills} layerRef={skillsLayer} id="skills-title" />
+        <SceneText text={content.skills} layerRef={skillsLayer} id="skills-title">
+          <CompanyChips content={content} />
+        </SceneText>
 
         {/* 스크롤이 멈추면 뜨는 안내(꾸밈이라 화면 읽기에서는 빠진다). */}
         <div

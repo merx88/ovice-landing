@@ -11,6 +11,7 @@ import {
   scene3TextOpacity,
   scene4TextOpacity,
   scene5TextOpacity,
+  skillCompanyAt,
   skillsTextOpacity,
   companyOpenAt,
   roomLabelOpacity,
@@ -99,7 +100,7 @@ describe('이야기 시간표', () => {
 
   it('움직임 줄이기: 장면에 들어서면 그 장면의 끝 모습으로 바로 넘어간다', () => {
     expect(snapAt(0)).toBe(0)
-    expect(snapAt(startOf2 + 0.01)).toBe(0)
+    expect(snapAt(startOf2 + 0.005)).toBe(0)
     expect(snapAt(at2(0.3))).toBeCloseTo(startOf3, 5)
   })
 })
@@ -172,10 +173,20 @@ describe('도구 회사 안: 스킬마다 방', () => {
     expect(scene4TextOpacity(atSkills(0.2))).toBe(0)
     expect(buildingLabelOpacity('company', atSkills(0.2))).toBe(0)
     expect(companyOpenAt(startOfSkills)).toBe(0)
-    expect(companyOpenAt(atSkills(0.5))).toBe(1)
-    expect(skillsTextOpacity(atSkills(0.3))).toBe(0)
-    expect(skillsTextOpacity(atSkills(0.8))).toBe(1)
-    expect(roomLabelOpacity(atSkills(0.8))).toBe(1)
+    expect(companyOpenAt(atSkills(0.3))).toBe(1)
+    expect(skillsTextOpacity(atSkills(0.1))).toBe(0)
+    expect(skillsTextOpacity(atSkills(0.3))).toBe(1)
+    expect(roomLabelOpacity(atSkills(0.3))).toBe(1)
+  })
+
+  it('스크롤하면 회사 세 곳이 차례로 바뀌고, 바뀌는 곳에서 층이 내려앉았다 올라온다', () => {
+    expect(skillCompanyAt(atSkills(0.3)).index).toBe(0)
+    expect(skillCompanyAt(atSkills(0.6)).index).toBe(1)
+    expect(skillCompanyAt(atSkills(0.95)).index).toBe(2)
+    expect(skillCompanyAt(atSkills(0.6)).rise).toBe(1)
+    const swap = 0.2 + 0.8 / 3
+    expect(skillCompanyAt(atSkills(swap)).rise).toBeCloseTo(0, 5)
+    expect(roomLabelOpacity(atSkills(swap))).toBeCloseTo(0, 5)
   })
 
   it('장면 5가 시작되면 회사는 다시 닫히고 글과 이름표는 사라진다', () => {
@@ -188,8 +199,11 @@ describe('도구 회사 안: 스킬마다 방', () => {
     for (const aspect of [1.6, 0.46]) expect(dist(cameraAt(startOf5, aspect))).toBeLessThan(dist(cameraAt(startOfSkills, aspect)))
   })
 
-  it('움직임 줄이기: 회사 안 장면에 들어서면 그 장면 끝', () => {
-    expect(snapAt(atSkills(0.3))).toBeCloseTo(startOf5, 5)
+  it('움직임 줄이기: 회사 안 장면에서는 지금 회사가 한가운데 오는 곳으로', () => {
+    const middle = (i: number) => atSkills(0.2 + ((i + 0.5) * 0.8) / 3)
+    expect(snapAt(atSkills(0.1))).toBeCloseTo(middle(0), 5)
+    expect(snapAt(atSkills(0.5))).toBeCloseTo(middle(1), 5)
+    expect(snapAt(atSkills(0.9))).toBeCloseTo(middle(2), 5)
   })
 })
 

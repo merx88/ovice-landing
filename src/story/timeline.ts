@@ -5,7 +5,7 @@ import type { BuildingName } from './city'
 import { HERO_STOPS } from './hero'
 
 /** 장면마다 스크롤 길이(화면 높이 몇 개만큼). 장면 1은 잠깐 머문다. */
-export const STORY = { scene1: 0.5, scene2: 2.5, scene3: 2.5, scene4: 3, skills: 3, scene5: 3, total: 14.5 } as const
+export const STORY = { scene1: 0.5, scene2: 2.5, scene3: 2.5, scene4: 3, skills: 6, scene5: 3, total: 17.5 } as const
 
 /**
  * 장면 번호. 4.5는 장면 4(건물 네 채)와 장면 5(도시) 사이에 끼운 '도구 회사 안' 장면(소유자 요청, 2026-12-16):
@@ -71,8 +71,31 @@ export function snapAt(p: number): number {
   const toSkills = STORY.scene1 + STORY.scene2 + STORY.scene3 + STORY.scene4
   if (at <= toSkills + IN) return toSkills / STORY.total
   const to5 = toSkills + STORY.skills
-  if (at <= to5 + IN) return to5 / STORY.total
+  if (at <= to5 + IN) {
+    // 도구 회사 안: 지금 보이는 회사가 한가운데 오는 곳으로.
+    const i = companyIndex((at - toSkills) / STORY.skills)
+    return (toSkills + STORY.skills * (SKILLS_OPEN + (i + 0.5) * COMPANY_SPAN)) / STORY.total
+  }
   return 1
+}
+
+/** 도구 회사 안 장면에서 카메라가 다가가 속이 열리기까지(장면 안 비율). 그 뒤를 회사 셋이 똑같이 나눠 쓴다. */
+const SKILLS_OPEN = 0.2
+const COMPANY_COUNT = 3
+const COMPANY_SPAN = (1 - SKILLS_OPEN) / COMPANY_COUNT
+/** 회사가 바뀔 때 층이 내려앉았다 올라오는 반쪽 길이(장면 안 비율). */
+const SWAP_HALF = 0.05
+const companyIndex = (t: number) => Math.min(COMPANY_COUNT - 1, Math.max(0, Math.floor((t - SKILLS_OPEN) / COMPANY_SPAN)))
+
+/**
+ * 지금 보이는 도구 회사(0 superpowers, 1 Anthropic skills, 2 ui-ux-pro-max)와 그 층이 솟은 정도(0…1).
+ * 회사가 바뀌는 곳에서 층이 바닥까지 내려앉았다가 다음 회사 층으로 다시 올라온다.
+ */
+export function skillCompanyAt(p: number): { index: number; rise: number } {
+  const t = tSkills(p)
+  let near = Infinity
+  for (let i = 1; i < COMPANY_COUNT; i++) near = Math.min(near, Math.abs(t - (SKILLS_OPEN + i * COMPANY_SPAN)))
+  return { index: companyIndex(t), rise: smooth(0, SWAP_HALF, near) }
 }
 
 /** 첫 화면 글: 장면 2가 시작되면 서서히 사라진다. */
@@ -91,13 +114,14 @@ export const floorLabelOpacity = (p: number) => smooth(0.3, 0.45, t3(p)) - smoot
 export const scene4TextOpacity = (p: number) => smooth(0.25, 0.4, t4(p)) - smooth(0, 0.12, tSkills(p))
 
 /** 도구 회사 안 장면 글: 카메라가 회사에 다가가 속이 열린 뒤 나타나고, 장면 5가 시작되면 사라진다. */
-export const skillsTextOpacity = (p: number) => smooth(0.4, 0.55, tSkills(p)) - smooth(0, 0.12, t5(p))
+export const skillsTextOpacity = (p: number) => smooth(0.14, 0.2, tSkills(p)) - smooth(0, 0.12, t5(p))
 
 /** 도구 회사가 열린 정도(0 겉모습 … 1 속): 다가가며 겉모습이 내려앉고 속 층이 올라온다. 장면 5에서 다시 닫힌다. */
-export const companyOpenAt = (p: number) => smooth(0.15, 0.38, tSkills(p)) - smooth(0, 0.15, t5(p))
+export const companyOpenAt = (p: number) => smooth(0.06, 0.17, tSkills(p)) - smooth(0, 0.15, t5(p))
 
-/** 스킬 방 이름표: 속이 다 열린 뒤 나타나고, 장면 5가 시작되면 사라진다. */
-export const roomLabelOpacity = (p: number) => smooth(0.45, 0.6, tSkills(p)) - smooth(0, 0.1, t5(p))
+/** 스킬 방 이름표: 속이 다 열린 뒤 나타나고, 회사가 바뀌는 동안 잠깐 숨고, 장면 5가 시작되면 사라진다. */
+export const roomLabelOpacity = (p: number) =>
+  smooth(0.17, 0.22, tSkills(p)) * smooth(0.6, 1, skillCompanyAt(p).rise) * (1 - smooth(0, 0.1, t5(p)))
 
 /** 장면 5 글(마지막 부름): 둘레 건물이 거의 다 솟아난 뒤. */
 export const scene5TextOpacity = (p: number) => smooth(0.38, 0.52, t5(p))
@@ -196,7 +220,7 @@ export function cameraAt(p: number, aspect: number): CameraSpot {
     return k === 0 ? set.company : between(set.company, set.town, k)
   }
   if (s.scene === 4.5) {
-    const k = smooth(0.05, 0.5, s.t)
+    const k = smooth(0.02, 0.18, s.t)
     return k === 0 ? set.city : k === 1 ? set.company : between(set.city, set.company, k)
   }
   if (s.scene === 4) {

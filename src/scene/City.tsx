@@ -26,7 +26,7 @@ import { TREE_GEOMETRY, TREE_KINDS } from '../ovice/scene/city/treeModels'
 import { CITY, GROUND_Y, ROADS, TOWN, TOWN_MIDDLE, TOWN_SIZE, type BuildingName, type CityBuilding, type TownModel } from '../story/city'
 import { progress } from '../story/progress'
 import { buildingLabelOpacity, companyOpenAt, roadsAt, sceneAt, shellRiseAt, siteFloorsAt, smokeAt, townPopAt } from '../story/timeline'
-import type { SkillRoomKey } from '../story/skills'
+import type { SkillRoomNames } from '../story/skills'
 import { CompanyInside } from './CompanyInside'
 
 const spot = (name: BuildingName) => CITY.find((b) => b.name === name) as CityBuilding
@@ -225,7 +225,7 @@ function Label({ name, text }: { name: BuildingName; text: { name: string; role:
 }
 
 /** 장면 4부터 보이는 것들: 땅, 다른 세 건물, 연기, 이름표, (장면 5) 둘레 건물. Claude 겉모습은 따로(장면 4 시작부터 자람). */
-export function City({ names, roomNames }: { names: BuildingNames; roomNames: Record<SkillRoomKey, string> }) {
+export function City({ names, roomNames }: { names: BuildingNames; roomNames: SkillRoomNames }) {
   const shown = useStore(progress, (s) => inScene4(s.p))
   const town = useRef<Group>(null)
   return (

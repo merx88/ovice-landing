@@ -22,7 +22,7 @@ import { STAFF_FLOOR } from '../ovice/scene/floors/staff'
 import type { Vec3 } from '../ovice/scene/layout'
 import type { BuildingNames, FloorNames } from '../content'
 import { City } from './City'
-import type { SkillRoomKey } from '../story/skills'
+import type { SkillRoomNames } from '../story/skills'
 import { createHero, HERO_PATH, HERO_STOPS, heroHidden, liftDoorsWanted, stepHero } from '../story/hero'
 import { progress } from '../story/progress'
 import { cameraAt, floorLabelOpacity, sceneAt, shellRiseAt, walkGoalAt, type CameraSpot } from '../story/timeline'
@@ -251,7 +251,7 @@ export interface OfficeSceneProps {
   walkBubble: string
   floorNames: FloorNames
   buildingNames: BuildingNames
-  roomNames: Record<SkillRoomKey, string>
+  roomNames: SkillRoomNames
   label: string
 }
 
