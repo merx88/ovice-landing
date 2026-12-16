@@ -9,17 +9,22 @@
 // under all of it, clear of other rugs. The measures all of this is worked
 // out from are the ones the furniture is drawn with.
 import type { ClipName } from '../../character/clips'
-import { LOOP_TABLE, SECTIONAL_BOUNDS, SECTIONAL, BIG_SCREEN, COAT_STAND, COMPUTER_COVERS, OFFICE_CHAIR_COVERS, PARTITION_SCREEN, PARTITION_SCREEN_FEET, PARTITION_SCREEN_HEIGHT, RECEPTION, WALL_CUBES, WHITEBOARD, type Writing, CUP_REACH, LAMP_REACH, TABLE_HEIGHT, ARCHIVE_SHELF, BACKDROP, CARD, CARD_ASKEW, COMPACTOR, FOLDER, GAUGE, MAILBOX, MOOD_BOARD, RACK, STORY_BOARD, STUDIO_LIGHT, SUMMARY_SHELF, TEST_LIGHT, type TestState } from './measures'
+import {
+  LOOP_TABLE, SECTIONAL_BOUNDS, SECTIONAL, BIG_SCREEN, COAT_STAND, COMPUTER_COVERS, OFFICE_CHAIR_COVERS, PARTITION_SCREEN,
+  PARTITION_SCREEN_FEET, PARTITION_SCREEN_HEIGHT, WALL_CUBES, WHITEBOARD, type Writing, CUP_REACH, LAMP_REACH, TABLE_HEIGHT,
+  ARCHIVE_SHELF, BACKDROP, CARD, CARD_ASKEW, COMPACTOR, FOLDER, GAUGE, MAILBOX, MOOD_BOARD, RACK, STORY_BOARD, STUDIO_LIGHT,
+  SUMMARY_SHELF, TEST_LIGHT, type TestState, CHART_WALL, DATABASE_TANKS, MONITOR_WALL, ARCADE, BENCH, BIG_TREE_PLANTER,
+  COFFEE_COUNTER, DRAFTING_TABLE, FLOOR_LAMP, INSPECTION_BENCH, LONG_SOFA, MEETING_CHAIR, NARROW_MONITOR_WALL, PARCEL_SHELF,
+  PING_PONG_TABLE, ROUND_MEETING_TABLE, SHIPPING_COUNTER,
+} from './measures'
 import { BOOKSHELF_SIZE, DESK_SIZE, DESK_TOP_Y, DRAWER_SIZE, LAPTOP_SIZE, SIDE_TABLE_SIZE, SOFA_SIZE, type Vec3 } from '../layout'
-import { CEILING_HEIGHT, RUG_RADIUS, STOOL, STOOLS, TABLE as ROUND_TABLE } from '../meeting/layout'
-import { STOOL_REACH } from '../meeting/Stool'
+import { CEILING_HEIGHT, RUG_RADIUS, STOOL, STOOL_REACH, STOOLS, TABLE as ROUND_TABLE } from '../meeting/layout'
 import type { FloorTint } from './Shell'
 import { from, ROOM, type GlassRun, type Spot } from './shellSpec'
 
 /** Something of a kind that needs nothing said about it but where it is. */
 type PlainKind =
   | 'stool'
-  | 'officeChair'
   | 'desk'
   | 'drawer'
   | 'bookshelf'
@@ -29,7 +34,6 @@ type PlainKind =
   | 'sectional'
   | 'plant'
   | 'serverRack'
-  | 'reception'
   | 'screenBench'
   | 'coatStand'
   | 'partitionScreen'
@@ -42,9 +46,24 @@ type PlainKind =
   | 'laptop'
   | 'lamp'
   | 'cup'
-  | 'storyBoard'
-  | 'moodBoard'
   | 'wallCubes'
+  | 'chartWall'
+  | 'databaseTanks'
+  // The owner's pieces of group g (2026-12-06)
+  | 'roundMeetingTable'
+  | 'meetingChair'
+  | 'inspectionBench'
+  | 'narrowMonitorWall'
+  | 'parcelShelf'
+  | 'shippingCounter'
+  | 'draftingTable'
+  | 'coffeeCounter'
+  | 'longSofa'
+  | 'bigTreePlanter'
+  | 'bench'
+  | 'floorLamp'
+  | 'pingPongTable'
+  | 'arcade'
 
 interface Placed {
   /** Where it is: a point of the floor, or above it for what stands on a table or hangs on a wall. */
@@ -57,13 +76,25 @@ interface Placed {
 
 export type Item =
   | (Placed & { kind: PlainKind })
+  | (Placed & { kind: 'officeChair' })
   | (Placed & { kind: 'table'; length: number; depth: number })
   | (Placed & { kind: 'rug'; width: number; depth: number })
   | (Placed & { kind: 'roundRug'; radius: number })
+  /** A shelf of archive boxes, filled as far as it says. */
   | (Placed & { kind: 'archiveShelf'; fill: number })
+  /** The owner's monitor wall (`MONITOR_WALL`). */
+  | (Placed & { kind: 'monitorWall' })
   | (Placed & { kind: 'folders'; count: number })
   | (Placed & { kind: 'gauge'; fill: number })
   | (Placed & { kind: 'whiteboard'; says?: Writing })
+  /** A story or mood board: as wide as it is made (`STORY_BOARD`, `MOOD_BOARD`) unless it says. */
+  | (Placed & { kind: 'storyBoard' | 'moodBoard'; width?: number })
+  /**
+   * A room's skill board, the room's kind named, hung on the back wall by its middle: the owner's wall skill board
+   * as wide as the board, without its tiles, the room's skills written over its face as the stage has them
+   * (`SkillBoards`).
+   */
+  | (Placed & { kind: 'skillBoard'; width: number; height: number; room: string })
   | (Placed & { kind: 'testLight'; state: TestState })
   /** The owner's mailbox: its flag up while anything waits for the owner. */
   | (Placed & { kind: 'mailbox'; raised: boolean })
@@ -106,17 +137,24 @@ export interface FloorPlan {
 /** The bench a big screen stands on: its length, depth and height. */
 export const SCREEN_BENCH = { length: 1.7, depth: 0.5, height: 0.42, thickness: 0.075 } as const
 /** A potted plant, as every floor has them: its white pot, and the leaves over it. */
-export const PLANT = { potRadius: 0.2, potHeight: 0.3, leafCount: 13, leafLength: 0.62, leafWidth: 0.1 } as const
+const PLANT = { potRadius: 0.2, potHeight: 0.3, leafCount: 13, leafLength: 0.62, leafWidth: 0.1 } as const
 /** A stack of folders lies askew: this much more than a folder to each side. */
 const FOLDERS_ASKEW = 0.045
 
 // --- The layers ---------------------------------------------------------------
 
 /** Where something is: on the floor, on top of something that is, on a wall, or under everything. */
-export type Layer = 'floor' | 'top' | 'wall' | 'rug'
+type Layer = 'floor' | 'top' | 'wall' | 'rug'
 
-const ON_WALLS = { whiteboard: WHITEBOARD, storyBoard: STORY_BOARD, moodBoard: MOOD_BOARD, wallCubes: WALL_CUBES, gauge: GAUGE } as const
+const ON_WALLS = { whiteboard: WHITEBOARD, storyBoard: STORY_BOARD, moodBoard: MOOD_BOARD, wallCubes: WALL_CUBES, gauge: GAUGE, skillBoard: null } as const
 const hangs = (item: Item): item is Item & { kind: keyof typeof ON_WALLS } => item.kind in ON_WALLS
+
+/** How wide and high a thing that hangs on a wall is: its own measures, or those it says. */
+function hungSize(item: Item & { kind: keyof typeof ON_WALLS }): { width: number; height: number } {
+  if (item.kind === 'skillBoard') return { width: item.width, height: item.height }
+  const own = ON_WALLS[item.kind]
+  return (item.kind === 'storyBoard' || item.kind === 'moodBoard') && item.width !== undefined ? { width: item.width, height: own.height } : own
+}
 
 export function layer(item: Item): Layer {
   if (item.kind === 'rug' || item.kind === 'roundRug') return 'rug'
@@ -141,8 +179,6 @@ const round = (radius: number, x = 0, z = 0): LocalBox => box(radius, radius, x,
 const armchairHalfWidth = SOFA_SIZE.arm.x + SOFA_SIZE.arm.tube
 const armchairHalfDepth = SOFA_SIZE.cushion.depth / 2 + SOFA_SIZE.back.tube + 0.04
 const sectionalLongSeatLeft = SECTIONAL_BOUNDS.right - SECTIONAL.chaise.width
-/** The reception desk's work top, behind its counter and a little under it. */
-const RECEPTION_WORK = box(RECEPTION.width / 2 - 0.1, RECEPTION.work.depth / 2, 0.1, -RECEPTION.depth / 2 - RECEPTION.work.depth / 2 + 0.06)
 /** The backdrop's sheet, from the stand at its back to where it ends on the floor. */
 const BACKDROP_SHEET = between(BACKDROP.width / 2 + 0.06, 0.06, BACKDROP.reach)
 
@@ -183,8 +219,6 @@ function localBoxes(item: Item): LocalBox[] {
     }
     case 'serverRack':
       return [box(RACK.width / 2, RACK.depth / 2)]
-    case 'reception':
-      return [box(RECEPTION.width / 2, RECEPTION.depth / 2), RECEPTION_WORK]
     case 'screenBench':
       return [box(Math.max(SCREEN_BENCH.length, BIG_SCREEN.width) / 2, SCREEN_BENCH.depth / 2)]
     case 'partitionScreen':
@@ -223,11 +257,48 @@ function localBoxes(item: Item): LocalBox[] {
       return [box(item.width / 2, item.depth / 2)]
     case 'roundRug':
       return [round(item.radius)]
+    case 'monitorWall':
+      return [box(MONITOR_WALL.width / 2, MONITOR_WALL.depth / 2)]
+    case 'chartWall':
+      return [box(CHART_WALL.width / 2, CHART_WALL.depth / 2)]
+    case 'databaseTanks':
+      return [box(DATABASE_TANKS.width / 2, DATABASE_TANKS.depth / 2)]
+    case 'roundMeetingTable':
+      return [round(ROUND_MEETING_TABLE.radius)]
+    case 'meetingChair':
+      return [between(MEETING_CHAIR.halfWidth, MEETING_CHAIR.back, MEETING_CHAIR.front)]
+    case 'inspectionBench':
+      return [between(INSPECTION_BENCH.width / 2, INSPECTION_BENCH.back, INSPECTION_BENCH.front)]
+    case 'narrowMonitorWall':
+      return [box(NARROW_MONITOR_WALL.width / 2, NARROW_MONITOR_WALL.depth / 2)]
+    case 'parcelShelf':
+      return [box(PARCEL_SHELF.width / 2, PARCEL_SHELF.depth / 2)]
+    case 'shippingCounter':
+      return [box(SHIPPING_COUNTER.width / 2, SHIPPING_COUNTER.depth / 2)]
+    case 'draftingTable':
+      return [between(DRAFTING_TABLE.width / 2, DRAFTING_TABLE.back, DRAFTING_TABLE.front)]
+    case 'coffeeCounter':
+      return [between(COFFEE_COUNTER.width / 2, COFFEE_COUNTER.back, COFFEE_COUNTER.front)]
+    case 'longSofa':
+      return [between(LONG_SOFA.width / 2, LONG_SOFA.back, LONG_SOFA.front)]
+    case 'bigTreePlanter':
+      // Its pot: its crown is over the heads of those who sit under it.
+      return [round(BIG_TREE_PLANTER.pot)]
+    case 'bench':
+      return [box(BENCH.width / 2, BENCH.depth / 2)]
+    case 'floorLamp':
+      // Its foot: its shade reaches out over what it stands beside.
+      return [round(FLOOR_LAMP.foot)]
+    case 'pingPongTable':
+      return [box(PING_PONG_TABLE.width / 2, PING_PONG_TABLE.length / 2)]
+    case 'arcade':
+      return [between(ARCADE.width / 2, ARCADE.back, ARCADE.front)]
     case 'whiteboard':
     case 'storyBoard':
     case 'moodBoard':
     case 'wallCubes':
     case 'gauge':
+    case 'skillBoard':
       return []
   }
 }
@@ -286,7 +357,7 @@ export function within(inner: FloorBox, outer: FloorBox, slack = 1e-6): boolean 
 // --- What can be stood on -----------------------------------------------------
 
 /** A top something can be put on: how high it is, and what it covers. */
-export interface Top {
+interface Top {
   height: number
   area: FloorBox
 }
@@ -306,8 +377,15 @@ export function tops(item: Item): Top[] {
       return whole(SIDE_TABLE_SIZE.height)
     case 'backdrop':
       return whole(BACKDROP.sheet)
-    case 'reception':
-      return [{ height: RECEPTION.work.height, area: onFloor(item, RECEPTION_WORK) }]
+    case 'roundMeetingTable':
+      return whole(ROUND_MEETING_TABLE.top)
+    case 'inspectionBench':
+      return whole(INSPECTION_BENCH.top)
+    case 'coffeeCounter': {
+      // Either side of the machine
+      const { from: out, to, depth } = COFFEE_COUNTER.free
+      return [-1, 1].map((side) => ({ height: COFFEE_COUNTER.top, area: onFloor(item, box((to - out) / 2, depth, (side * (out + to)) / 2, 0)) }))
+    }
     default:
       return []
   }
@@ -316,7 +394,7 @@ export function tops(item: Item): Top[] {
 // --- What hangs on a wall -----------------------------------------------------
 
 /** Something on a wall: which wall, from where to where along it, and from how high to how high. */
-export interface Hanging {
+interface Hanging {
   wall: 'back' | 'left'
   from: number
   to: number
@@ -327,7 +405,7 @@ export interface Hanging {
 /** Where on a wall an item hangs; null for what does not hang, or hangs on no wall. */
 export function hanging(item: Item): Hanging | null {
   if (!hangs(item)) return null
-  const { width, height } = ON_WALLS[item.kind]
+  const { width, height } = hungSize(item)
   const [x, y, z] = item.at
   const upright = { bottom: y - height / 2, top: y + height / 2 }
   // Hung a hair before the wall, so that the two do not flicker.
@@ -357,8 +435,34 @@ export function rises(item: Item): number {
       return COMPACTOR.height
     case 'mailbox':
       return MAILBOX.height
-    case 'reception':
-      return RECEPTION.height
+    case 'roundMeetingTable':
+      return ROUND_MEETING_TABLE.top
+    case 'meetingChair':
+      return MEETING_CHAIR.height
+    case 'inspectionBench':
+      return INSPECTION_BENCH.height
+    case 'narrowMonitorWall':
+      return NARROW_MONITOR_WALL.height
+    case 'parcelShelf':
+      return PARCEL_SHELF.height
+    case 'shippingCounter':
+      return SHIPPING_COUNTER.height
+    case 'draftingTable':
+      return DRAFTING_TABLE.height
+    case 'coffeeCounter':
+      return COFFEE_COUNTER.height
+    case 'longSofa':
+      return LONG_SOFA.height
+    case 'bigTreePlanter':
+      return BIG_TREE_PLANTER.height
+    case 'bench':
+      return STOOL.seatHeight
+    case 'floorLamp':
+      return FLOOR_LAMP.height
+    case 'pingPongTable':
+      return PING_PONG_TABLE.height
+    case 'arcade':
+      return ARCADE.height
     case 'screenBench':
       return SCREEN_BENCH.height + BIG_SCREEN.stem + BIG_SCREEN.height + 0.03
     case 'plant':
@@ -369,6 +473,12 @@ export function rises(item: Item): number {
       return SUMMARY_SHELF.height
     case 'stool':
       return STOOL.seatHeight
+    case 'monitorWall':
+      return MONITOR_WALL.height
+    case 'chartWall':
+      return CHART_WALL.height
+    case 'databaseTanks':
+      return DATABASE_TANKS.height
     case 'table':
     case 'desk':
     case 'drawer':
@@ -386,7 +496,7 @@ export function rises(item: Item): number {
 // --- Places to sit and work ---------------------------------------------------
 
 /** The kinds one can sit on. */
-export const SEATS: readonly Item['kind'][] = ['stool', 'officeChair', 'armchair', 'sectional', 'hub']
+export const SEATS: readonly Item['kind'][] = ['stool', 'officeChair', 'armchair', 'sectional', 'hub', 'meetingChair', 'longSofa', 'bench']
 
 /** How far behind the edge of a table the hips of whoever sits at it are, as at the desk. */
 export const SEAT_BEHIND_EDGE = 0.31
@@ -396,7 +506,7 @@ const CHAIR_BEHIND_HIPS = 0.16
 const LAPTOP_AHEAD = 0.5
 const COMPUTER_AHEAD = 0.74
 
-export interface Workplace {
+interface Workplace {
   /** The floor under the sitter's hips, and the way the sitter faces. */
   hips: Vec3
   facing: number
@@ -410,7 +520,8 @@ export interface Workplace {
 /** The seat of a workplace and what is on the table before it. */
 export function workplace({ hips, facing, seat, with: tool, top = DESK_TOP_Y }: Workplace): Item[] {
   const sitter: Spot = { position: hips, yaw: facing }
-  const items: Item[] = [seat === 'stool' ? { kind: 'stool', at: hips, yaw: facing } : { kind: 'officeChair', at: from(sitter, [0, 0, -CHAIR_BEHIND_HIPS]), yaw: facing }]
+  const chair: Item = { kind: 'officeChair', at: from(sitter, [0, 0, -CHAIR_BEHIND_HIPS]), yaw: facing }
+  const items: Item[] = [seat === 'stool' ? { kind: 'stool', at: hips, yaw: facing } : chair]
   // A laptop is turned as its user is; a computer looks back at them.
   if (tool === 'laptop') items.push({ kind: 'laptop', at: from(sitter, [0, top, LAPTOP_AHEAD]), yaw: facing })
   if (tool === 'computer') items.push({ kind: 'computer', at: from(sitter, [0, top, COMPUTER_AHEAD]), yaw: facing + Math.PI })

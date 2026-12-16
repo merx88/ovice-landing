@@ -70,7 +70,11 @@ add('blue', arch(0.16, 0.1, 0.03, -0.2, third + 0.05, Z))
 add('white', arch(0.3, 0.2, 0.12, -0.2, bottom, Z))
 
 // The dots on either side, low down
-const dots = merge([-1, 1].flatMap((side) => [0.62, 0.38].map((y) => button(0.045, 0.012, 0, y, 0, 12).rotateY(Math.PI / 2).translate((side * SIZE.width) / 2, 0, 0))))
+const dots = merge(
+  [-1, 1].flatMap((side) =>
+    [0.62, 0.38].map((y) => button(0.045, 0.012, 0, y, 0, 12).rotateY(Math.PI / 2).translate((side * SIZE.width) / 2, 0, 0)),
+  ),
+)
 
 const PARTS: Part[] = [
   { geometry: CASE.shell, color: 'cream' },

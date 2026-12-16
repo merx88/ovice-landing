@@ -18,7 +18,11 @@ const seatWidth = SIZE.width - ARM.width * 2 + 0.04
 const seatZ = SIZE.depth / 2 - 0.01 - SEAT.depth / 2
 
 /** The arch: a tube bent over a half circle, its feet down behind the arms. */
-const arch = extrudeLow(doorFrame(ARCH.width, SIZE.height - ARCH.foot, ARCH.width / 2 - 0.01, ARCH.tube, 4), ARCH.deep, 0.06).translate(0, ARCH.foot, -SIZE.depth / 2 + ARCH.deep / 2 + 0.01)
+const arch = extrudeLow(
+  doorFrame(ARCH.width, SIZE.height - ARCH.foot, ARCH.width / 2 - 0.01, ARCH.tube, 4),
+  ARCH.deep,
+  0.06,
+).translate(0, ARCH.foot, -SIZE.depth / 2 + ARCH.deep / 2 + 0.01)
 
 const cream = merged([-1, 1].map((side) => pad(ARM.width, SIZE.depth, ARM.top, ARM.round, ARM.bevel, side * armX, 0)))
 const orange = merged([

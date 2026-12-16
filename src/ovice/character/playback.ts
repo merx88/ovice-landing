@@ -13,7 +13,7 @@ export const CROSS_FADE = 0.25
  */
 export const MAX_STEP = 0.1
 
-export interface Playback {
+interface Playback {
   /** The clip being played, or null before the first frame. */
   name: ClipName | null
   /** How far into the clip playback is, in seconds of the clip. */
@@ -24,7 +24,7 @@ export interface Playback {
   fade: number
 }
 
-export interface PlaybackFrame {
+interface PlaybackFrame {
   /** The clip changed on this frame: the pose shown so far is what to fade from. */
   started: boolean
   /** A finite clip reached its end on this frame. Reported once per play. */

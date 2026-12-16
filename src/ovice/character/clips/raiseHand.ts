@@ -3,7 +3,10 @@
 // room, rocking a little now and then; the other hand stays where it was (on
 // the keys at the desk, down at the side on its feet).
 import { ARM_WAVE_IN as ARM_UP_STANDING } from './standing'
-import { add, ARM_DOWN, ARM_ON_KEYS, armFromKeys, arms, breathing, evenRoll, mixArm, ramp, seatedBase, standingBase, TAU, type ArmPose, type Pose, type ProceduralClip } from './shared'
+import {
+  add, ARM_DOWN, ARM_ON_KEYS, armFromKeys, arms, breathing, evenRoll, mixArm, ramp, seatedBase, standingBase, TAU, type ArmPose,
+  type Pose, type ProceduralClip,
+} from './shared'
 
 /** The raised arm at the desk: the wave's inner pose, the open hand up beside the head (see `wave`). */
 const ARM_UP_SEATED: ArmPose = { upper: [0.23, -0.14, 0.44], fore: [-1.31, -0.89, 0.78], hand: [-0.14, -0.04, 0] }

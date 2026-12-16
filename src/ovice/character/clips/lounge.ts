@@ -1,7 +1,10 @@
 // On the sofa: the pose the character lounges in and the small things it does
 // there. Every clip here starts and ends in the lounging pose.
 import { SOFA_LIFT } from '../../scene/layout'
-import { add, ARM_TO_CHIN, ARM_UP, arms, breathing, evenRoll, hold, legs, mixArm, ramp, TAU, type ArmPose, type ClipName, type Pose, type ProceduralClip, upright } from './shared'
+import {
+  add, ARM_TO_CHIN, ARM_UP, arms, breathing, evenRoll, hold, legs, mixArm, ramp, TAU, type ArmPose, type ClipName, type Pose,
+  type ProceduralClip, upright,
+} from './shared'
 import { thinkingUpright } from './standing'
 
 /**

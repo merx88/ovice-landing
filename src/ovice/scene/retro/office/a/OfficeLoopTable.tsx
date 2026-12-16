@@ -16,7 +16,11 @@ const ring = blockLow(ringShape(TOP.outer, TOP.inner, 20), TOP.height - TOP.thic
 const lining = blockLow(ringShape(TOP.inner + 0.02, TOP.inner - LINING, 20), TOP.height - TOP.thick + 0.01, TOP.thick - 0.025, 0.006).scale(1, 1, TOP.squash)
 /** The four steel posts under the ring, on its diagonals. */
 const legs = join(
-  ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => post(LEG.radius, TOP.height - TOP.thick + 0.02, sx * LEG.at * Math.SQRT1_2, sz * LEG.at * Math.SQRT1_2 * TOP.squash, 0, 12))),
+  ...[-1, 1].flatMap((sx) =>
+    [-1, 1].map((sz) =>
+      post(LEG.radius, TOP.height - TOP.thick + 0.02, sx * LEG.at * Math.SQRT1_2, sz * LEG.at * Math.SQRT1_2 * TOP.squash, 0, 12),
+    ),
+  ),
 )
 
 export function OfficeLoopTable(props: GroupProps) {

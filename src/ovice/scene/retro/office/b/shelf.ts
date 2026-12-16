@@ -6,7 +6,7 @@ import { Path, Shape, type BufferGeometry } from 'three'
 import { extrudeLow } from '../../../city/buildings/low'
 import { compartment, frame, roundRectOn } from './kit'
 
-export interface ShelfSize {
+interface ShelfSize {
   width: number
   height: number
   depth: number
@@ -20,7 +20,7 @@ export interface ShelfSize {
   gap: number
 }
 
-export interface Shelf {
+interface Shelf {
   shell: BufferGeometry
   plate: BufferGeometry
   ring: BufferGeometry
@@ -31,12 +31,16 @@ export interface Shelf {
   back: number
 }
 
+/** How much wider (m) the shell's opening is than the compartments, each side. */
+const CLEAR = 0.003
+
 export function shelf({ width, height, depth, rows, corner, cell, margin, gap }: ShelfSize): Shelf {
   const middle = height / 2
   const [cellWidth, cellHeight] = [width - margin * 2, (height - margin * 2 - gap * (rows - 1)) / rows]
   const centres = Array.from({ length: rows }, (_, row) => height - margin - cellHeight / 2 - row * (cellHeight + gap))
-  // The shell: deep, open at the front over all of the plate
-  const shell = frame(width, height, depth, corner, margin, 0.02).translate(0, middle, 0)
+  // The shell: deep, open at the front over all of the plate, its opening a little wider than the compartments' (by
+  // `CLEAR`), so that the plate's openings at its edges never lie in one plane with its inside
+  const shell = frame(width, height, depth, corner, margin - CLEAR, 0.02).translate(0, middle, 0)
   // The plate: the shell's opening, filled but for the compartments
   const plateShape = roundRectOn(new Shape(), width - margin * 2 + 0.01, height - margin * 2 + 0.01, corner - margin)
   for (const y of centres) plateShape.holes.push(roundRectOn(new Path(), cellWidth, cellHeight, cell, 0, y - middle))

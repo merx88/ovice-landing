@@ -107,7 +107,7 @@ export function clamp01(value: number): number {
 }
 
 /** Eases 0..1 in and out. */
-export function ease(value: number): number {
+function ease(value: number): number {
   const x = clamp01(value)
   return x * x * (3 - 2 * x)
 }
@@ -202,7 +202,7 @@ export function arms(left: ArmPose, right: ArmPose = left): Pose {
 }
 
 /** One leg, in left-leg numbers: hip, knee and ankle rotations. */
-export interface LegPose {
+interface LegPose {
   thigh?: Triple
   shin?: Triple
   foot?: Triple
@@ -227,7 +227,7 @@ export function legs(left: LegPose, right: LegPose = left): Pose {
 // number and look at the result.
 
 /** How far the body is lifted off the ground for the hem of the hoodie to rest on the seat. */
-export const SEAT_LIFT = SEAT_HEIGHT - CHARACTER_HEM_HEIGHT
+const SEAT_LIFT = SEAT_HEIGHT - CHARACTER_HEM_HEIGHT
 
 /** Arms hanging by the sides, as far out as the wide body pushes them. */
 export const ARM_DOWN: ArmPose = { upper: [-0.22, -0.05, -0.83], fore: [0.17, 0.1, -0.45], hand: [-0.05, 0.02, 0.03] }
@@ -344,7 +344,7 @@ export const standingBase: Pose = {
  * 30 cm from shoulder to wrist: it has to lean this far for its hands to rest
  * on the laptop.
  */
-export const SEAT_LEAN = 0.32
+const SEAT_LEAN = 0.32
 
 /**
  * Sitting on the chair, leaning over the desk with both hands on the laptop's

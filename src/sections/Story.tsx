@@ -7,7 +7,7 @@ import { lazy, Suspense, useEffect, useRef, type CSSProperties } from 'react'
 import type { Content, StoryText } from '../content'
 import { ComingSoon } from './ComingSoon'
 import { progress } from '../story/progress'
-import { heroTextOpacity, scene2TextOpacity, scene3TextOpacity, scene4TextOpacity, scene5TextOpacity, snapAt, STORY } from '../story/timeline'
+import { heroTextOpacity, scene2TextOpacity, scene3TextOpacity, scene4TextOpacity, scene5TextOpacity, skillsTextOpacity, snapAt, STORY } from '../story/timeline'
 import { NUDGE_AFTER, nudgeWanted } from '../story/nudge'
 import { useReducedMotion } from '../useReducedMotion'
 
@@ -45,6 +45,7 @@ export function Story({ content }: { content: Content }) {
   const scene2Layer = useRef<HTMLDivElement>(null)
   const scene3Layer = useRef<HTMLDivElement>(null)
   const scene4Layer = useRef<HTMLDivElement>(null)
+  const skillsLayer = useRef<HTMLDivElement>(null)
   const scene5Layer = useRef<HTMLDivElement>(null)
   const nudge = useRef<HTMLDivElement>(null)
   const { hero } = content
@@ -63,6 +64,7 @@ export function Story({ content }: { content: Content }) {
       show(scene2Layer.current, scene2TextOpacity(p))
       show(scene3Layer.current, scene3TextOpacity(p))
       show(scene4Layer.current, scene4TextOpacity(p))
+      show(skillsLayer.current, skillsTextOpacity(p))
       show(scene5Layer.current, scene5TextOpacity(p), true)
     }
     paint(progress.getState())
@@ -108,7 +110,7 @@ export function Story({ content }: { content: Content }) {
       <div className="sticky top-0 h-svh min-h-[560px] overflow-hidden">
         <div className="absolute inset-0">
           <Suspense fallback={null}>
-            <OfficeScene bubbles={content.bubbles} walkBubble={content.walkBubble} floorNames={content.floorNames} buildingNames={content.buildingNames} label={content.sceneLabel} />
+            <OfficeScene bubbles={content.bubbles} walkBubble={content.walkBubble} floorNames={content.floorNames} buildingNames={content.buildingNames} roomNames={content.skillRooms} label={content.sceneLabel} />
           </Suspense>
         </div>
 
@@ -138,6 +140,9 @@ export function Story({ content }: { content: Content }) {
 
         {/* 장면 4 */}
         <SceneText text={content.scene4} layerRef={scene4Layer} id="scene4-title" />
+
+        {/* 도구 회사 안 */}
+        <SceneText text={content.skills} layerRef={skillsLayer} id="skills-title" />
 
         {/* 스크롤이 멈추면 뜨는 안내(꾸밈이라 화면 읽기에서는 빠진다). */}
         <div

@@ -55,7 +55,11 @@ const orange = join(
   slab(0.058, 0.085, 0.028, 0, 0.014, 0, MOUSE.x, MOUSE.z, 2),
 )
 /** The dark screen in the bezel. */
-const screen = extrudeLow(roundRect(MONITOR.width - MONITOR.bezel * 2 + 0.01, MONITOR.height - MONITOR.bezel * 2 + 0.01, 0.025, 2), 0.01, 0).translate(0, monitorY, MONITOR.z + 0.02)
+const screen = extrudeLow(
+  roundRect(MONITOR.width - MONITOR.bezel * 2 + 0.01, MONITOR.height - MONITOR.bezel * 2 + 0.01, 0.025, 2),
+  0.01,
+  0,
+).translate(0, monitorY, MONITOR.z + 0.02)
 
 export function OfficeComputer(props: GroupProps) {
   return (

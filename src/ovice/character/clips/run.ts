@@ -21,8 +21,16 @@ const BOUNCE = { low: -0.04, high: 0.01 } as const
 const LEAN = 0.36
 
 /** The arms pump with bent elbows: the hand of the arm that is forward comes up to the chest, the other goes back past the hip. */
-const ARM_FORWARD: ArmPose = { upper: [ARM_DOWN.upper![0] - 0.8, ARM_DOWN.upper![1], ARM_DOWN.upper![2]], fore: [ARM_DOWN.fore![0], ARM_DOWN.fore![1] - 1.3, ARM_DOWN.fore![2]], hand: ARM_DOWN.hand }
-const ARM_BACK: ArmPose = { upper: [ARM_DOWN.upper![0] + 0.75, ARM_DOWN.upper![1], ARM_DOWN.upper![2]], fore: [ARM_DOWN.fore![0], ARM_DOWN.fore![1] - 0.75, ARM_DOWN.fore![2]], hand: ARM_DOWN.hand }
+const ARM_FORWARD: ArmPose = {
+  upper: [ARM_DOWN.upper![0] - 0.8, ARM_DOWN.upper![1], ARM_DOWN.upper![2]],
+  fore: [ARM_DOWN.fore![0], ARM_DOWN.fore![1] - 1.3, ARM_DOWN.fore![2]],
+  hand: ARM_DOWN.hand,
+}
+const ARM_BACK: ArmPose = {
+  upper: [ARM_DOWN.upper![0] + 0.75, ARM_DOWN.upper![1], ARM_DOWN.upper![2]],
+  fore: [ARM_DOWN.fore![0], ARM_DOWN.fore![1] - 0.75, ARM_DOWN.fore![2]],
+  hand: ARM_DOWN.hand,
+}
 
 /** Where one foot is at `phase` (0..1) of its cycle, which starts as it lands: ahead of the hip (m), above the ground (m), toes up (rad). */
 function footAt(phase: number): { ahead: number; lift: number; toes: number } {
@@ -45,7 +53,11 @@ function footAt(phase: number): { ahead: number; lift: number; toes: number } {
  * what the distance differs from the leg's length. The sole stays level but
  * for `toes`.
  */
-function leg(ahead: number, below: number, toes: number): { thigh: [number, number, number]; foot: { rot: [number, number, number]; pos: [number, number, number] } } {
+function leg(
+  ahead: number,
+  below: number,
+  toes: number,
+): { thigh: [number, number, number]; foot: { rot: [number, number, number]; pos: [number, number, number] } } {
   const angle = Math.atan2(ahead, below)
   return { thigh: [-angle, 0, 0], foot: { rot: [angle - toes, 0, 0], pos: [0, LEG_LENGTH - Math.hypot(ahead, below), 0] } }
 }

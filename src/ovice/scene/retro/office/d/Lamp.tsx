@@ -29,7 +29,8 @@ function shadeProfile() {
 }
 
 /** A flat part (a disc or a ring) lying level, its top at `y`. */
-const level = (geometry: ReturnType<typeof extrudeLow>, thickness: number, y: number) => placed(geometry, { at: [0, y - thickness / 2, 0], turn: [-Math.PI / 2, 0, 0] })
+const level = (geometry: ReturnType<typeof extrudeLow>, thickness: number, y: number) =>
+  placed(geometry, { at: [0, y - thickness / 2, 0], turn: [-Math.PI / 2, 0, 0] })
 
 const cream = merged([
   roundedCylinder(FOOT.radius, FOOT.radius, FOOT.height, 0.01, SIDES),

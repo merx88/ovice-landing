@@ -25,8 +25,16 @@ const cream = join(
 /** Orange: the niche's back and its lining, and the speaker discs on the arch's sides. */
 const back = ARCH.depth - NICHE.back
 const orange = join(
-  extrudeLow(roundTop(ARCH.width - ARCH.wall * 2 + 0.02, ARCH.height - ARCH.wall + 0.01, ARCH.round - ARCH.wall + 0.01, 4), back, 0).translate(0, 0, ARCH.z - ARCH.depth / 2 + back / 2),
-  extrudeLow(doorFrame(ARCH.width - ARCH.wall * 2 + 0.01, ARCH.height - ARCH.wall + 0.005, ARCH.round - ARCH.wall + 0.005, 0.015, 4), ARCH.depth - 0.03, 0).translate(0, 0, ARCH.z),
+  extrudeLow(
+    roundTop(ARCH.width - ARCH.wall * 2 + 0.02, ARCH.height - ARCH.wall + 0.01, ARCH.round - ARCH.wall + 0.01, 4),
+    back,
+    0,
+  ).translate(0, 0, ARCH.z - ARCH.depth / 2 + back / 2),
+  extrudeLow(
+    doorFrame(ARCH.width - ARCH.wall * 2 + 0.01, ARCH.height - ARCH.wall + 0.005, ARCH.round - ARCH.wall + 0.005, 0.015, 4),
+    ARCH.depth - 0.03,
+    0,
+  ).translate(0, 0, ARCH.z),
   ...[-1, 1].flatMap((side) =>
     [0.62, 0.38].map((y) => new CylinderGeometry(0.075, 0.075, 0.02, 12).rotateZ(Math.PI / 2).translate(side * (ARCH.width / 2 + 0.005), y, ARCH.z + 0.02)),
   ),

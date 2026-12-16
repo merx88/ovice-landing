@@ -29,7 +29,10 @@ const black = merged([
   // The dark panel the drawers are set in: it shows in the gaps between them
   onFront(faceWidth, faceHeight, 0.006, 0.025, 0, (BODY.top + BODY.from) / 2),
   // A knob in the middle of each drawer
-  ...[0, 1, 2].map((index) => placed(roundedCylinder(0.011, 0.011, 0.016, 0.005, 8), { at: [0, drawerY(index), bodyFront + 0.012], turn: [Math.PI / 2, 0, 0] })),
+  ...[0, 1, 2].map((index) => placed(
+    roundedCylinder(0.011, 0.011, 0.016, 0.005, 8),
+    { at: [0, drawerY(index), bodyFront + 0.012], turn: [Math.PI / 2, 0, 0] },
+  )),
   // The four casters
   ...[-1, 1].flatMap((x) => [-1, 1].map((z) => placed(wheel, { at: [x * CASTER.at, CASTER.radius, z * CASTER.at], turn: [0, 0, Math.PI / 2] }))),
 ])

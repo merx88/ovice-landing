@@ -74,7 +74,7 @@ export const CLIPS: Record<ClipName, ProceduralClip> = {
 
 export const CLIP_NAMES = Object.keys(CLIPS) as ClipName[]
 
-export type ResolvedClip =
+type ResolvedClip =
   | { kind: 'glb'; clip: AnimationClip }
   | { kind: 'procedural'; clip: ProceduralClip }
 

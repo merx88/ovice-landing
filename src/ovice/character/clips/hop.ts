@@ -69,7 +69,13 @@ export const hopOn: ProceduralClip = {
     const to = loungeBase['root 1']?.pos ?? [0, 0, 0]
     return {
       ...inAir,
-      'root 1': { pos: [from[0] + (to[0] - from[0]) * back, from[1] + (to[1] - from[1]) * ramp(flight, 0, 0.8) + up + dip, from[2] + (to[2] - from[2]) * back] },
+      'root 1': {
+        pos: [
+          from[0] + (to[0] - from[0]) * back,
+          from[1] + (to[1] - from[1]) * ramp(flight, 0, 0.8) + up + dip,
+          from[2] + (to[2] - from[2]) * back,
+        ],
+      },
     }
   },
 }
@@ -99,6 +105,15 @@ export const hopOff: ProceduralClip = {
     // Forward off the edge first, down after.
     const forward = ramp(t, 0, OFF.duration * 0.85)
     const down = leaving ** 3
-    return { ...pose, 'root 1': { pos: [from[0] + (to[0] - from[0]) * forward, from[1] + (to[1] - from[1]) * down + 0.05 * Math.sin(Math.PI * leaving), from[2] + (to[2] - from[2]) * forward] } }
+    return {
+      ...pose,
+      'root 1': {
+        pos: [
+          from[0] + (to[0] - from[0]) * forward,
+          from[1] + (to[1] - from[1]) * down + 0.05 * Math.sin(Math.PI * leaving),
+          from[2] + (to[2] - from[2]) * forward,
+        ],
+      },
+    }
   },
 }

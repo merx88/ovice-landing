@@ -5,9 +5,13 @@ import type { BuildingName } from './city'
 import { HERO_STOPS } from './hero'
 
 /** 장면마다 스크롤 길이(화면 높이 몇 개만큼). 장면 1은 잠깐 머문다. */
-export const STORY = { scene1: 0.5, scene2: 2.5, scene3: 2.5, scene4: 3, scene5: 3, total: 11.5 } as const
+export const STORY = { scene1: 0.5, scene2: 2.5, scene3: 2.5, scene4: 3, skills: 3, scene5: 3, total: 14.5 } as const
 
-export type SceneNumber = 1 | 2 | 3 | 4 | 5
+/**
+ * 장면 번호. 4.5는 장면 4(건물 네 채)와 장면 5(도시) 사이에 끼운 '도구 회사 안' 장면(소유자 요청, 2026-12-16):
+ * 번호를 밀지 않아 "장면 4 이상", "장면 5"가 예전 뜻 그대로다.
+ */
+export type SceneNumber = 1 | 2 | 3 | 4 | 4.5 | 5
 
 export const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
 /** a…b 사이에서 0→1로 부드럽게. */
@@ -26,7 +30,9 @@ export function sceneAt(p: number): { scene: SceneNumber; t: number } {
   if (at <= to3 + STORY.scene3) return { scene: 3, t: (at - to3) / STORY.scene3 }
   const to4 = to3 + STORY.scene3
   if (at <= to4 + STORY.scene4) return { scene: 4, t: (at - to4) / STORY.scene4 }
-  return { scene: 5, t: clamp01((at - to4 - STORY.scene4) / STORY.scene5) }
+  const toSkills = to4 + STORY.scene4
+  if (at <= toSkills + STORY.skills) return { scene: 4.5, t: (at - toSkills) / STORY.skills }
+  return { scene: 5, t: clamp01((at - toSkills - STORY.skills) / STORY.scene5) }
 }
 
 /** 장면 2 안에서의 위치(0…1). 장면 1이면 0, 장면 3이면 1. */
@@ -44,6 +50,11 @@ const t4 = (p: number) => {
   const s = sceneAt(p)
   return s.scene < 4 ? 0 : s.scene === 4 ? s.t : 1
 }
+/** 도구 회사 안 장면에서의 위치(0…1). 그 전이면 0, 그 뒤면 1. */
+const tSkills = (p: number) => {
+  const s = sceneAt(p)
+  return s.scene < 4.5 ? 0 : s.scene === 4.5 ? s.t : 1
+}
 /** 장면 5 안에서의 위치(0…1). 그 전이면 0. */
 const t5 = (p: number) => {
   const s = sceneAt(p)
@@ -57,7 +68,9 @@ export function snapAt(p: number): number {
   if (at <= STORY.scene1 + IN) return 0
   if (at <= STORY.scene1 + STORY.scene2 + IN) return (STORY.scene1 + STORY.scene2) / STORY.total
   if (at <= STORY.scene1 + STORY.scene2 + STORY.scene3 + IN) return (STORY.scene1 + STORY.scene2 + STORY.scene3) / STORY.total
-  const to5 = STORY.scene1 + STORY.scene2 + STORY.scene3 + STORY.scene4
+  const toSkills = STORY.scene1 + STORY.scene2 + STORY.scene3 + STORY.scene4
+  if (at <= toSkills + IN) return toSkills / STORY.total
+  const to5 = toSkills + STORY.skills
   if (at <= to5 + IN) return to5 / STORY.total
   return 1
 }
@@ -75,7 +88,16 @@ export const scene3TextOpacity = (p: number) => smooth(0.25, 0.4, t3(p)) - smoot
 export const floorLabelOpacity = (p: number) => smooth(0.3, 0.45, t3(p)) - smooth(0, 0.1, t4(p))
 
 /** 장면 4 글: 도시가 보이기 시작할 때 나타나고, 장면 5가 시작되면 사라진다. */
-export const scene4TextOpacity = (p: number) => smooth(0.25, 0.4, t4(p)) - smooth(0, 0.12, t5(p))
+export const scene4TextOpacity = (p: number) => smooth(0.25, 0.4, t4(p)) - smooth(0, 0.12, tSkills(p))
+
+/** 도구 회사 안 장면 글: 카메라가 회사에 다가가 속이 열린 뒤 나타나고, 장면 5가 시작되면 사라진다. */
+export const skillsTextOpacity = (p: number) => smooth(0.4, 0.55, tSkills(p)) - smooth(0, 0.12, t5(p))
+
+/** 도구 회사가 열린 정도(0 겉모습 … 1 속): 다가가며 겉모습이 내려앉고 속 층이 올라온다. 장면 5에서 다시 닫힌다. */
+export const companyOpenAt = (p: number) => smooth(0.15, 0.38, tSkills(p)) - smooth(0, 0.15, t5(p))
+
+/** 스킬 방 이름표: 속이 다 열린 뒤 나타나고, 장면 5가 시작되면 사라진다. */
+export const roomLabelOpacity = (p: number) => smooth(0.45, 0.6, tSkills(p)) - smooth(0, 0.1, t5(p))
 
 /** 장면 5 글(마지막 부름): 둘레 건물이 거의 다 솟아난 뒤. */
 export const scene5TextOpacity = (p: number) => smooth(0.38, 0.52, t5(p))
@@ -98,7 +120,7 @@ export const shellRiseAt = (p: number) => smooth(0.03, 0.3, t4(p))
 const LABEL_ORDER: Record<BuildingName, number> = { claude: 0, company: 1, site: 2, plant: 3 }
 export const buildingLabelOpacity = (name: BuildingName, p: number) => {
   const from = 0.42 + LABEL_ORDER[name] * 0.08
-  return smooth(from, from + 0.08, t4(p)) - smooth(0, 0.12, t5(p))
+  return smooth(from, from + 0.08, t4(p)) - smooth(0, 0.12, tSkills(p))
 }
 
 /** 공사장 층수: 일할수록(스크롤할수록) 1층 → 3층. */
@@ -136,13 +158,15 @@ export interface CameraSpot {
  * `building`은 장면 3 끝: 직원층(2F)·대표실(1F)·기억 창고(B1)가 쌓인 건물 전체를 거의 수평으로
  * (앱의 건물 보기와 같은 방향). 직원층 바닥이 높이 0이고, 아래층은 한 층(3.3m)씩 내려간다.
  */
-export const CAMERAS: Record<'wide' | 'tall', { desk: CameraSpot; floor: CameraSpot; building: CameraSpot; city: CameraSpot; town: CameraSpot }> = {
+export const CAMERAS: Record<'wide' | 'tall', { desk: CameraSpot; floor: CameraSpot; building: CameraSpot; city: CameraSpot; company: CameraSpot; town: CameraSpot }> = {
   wide: {
     desk: { position: [-1.7, 2.3, 5.0], target: [-6.9, 0.9, 0.2], fov: 32 },
     floor: { position: [14.0, 15.6, 27.2], target: [-1.1, 1.4, 0.3], fov: 28 },
     building: { position: [20.8, 3.0, 37.8], target: [-5.1, -2.3, 0], fov: 31 },
     // 장면 4 끝: 건물 네 채(2×2)가 다 보이게 앞 오른쪽 위에서. 왼쪽은 글 자리.
     city: { position: [54, 44, 84], target: [-9, -6, -8], fov: 38 },
+    // 도구 회사 안 장면 끝: 지붕을 연 회사 층을 앞 오른쪽 위에서(Claude 건물 지붕에 가리지 않게). 왼쪽은 글 자리.
+    company: { position: [13.1, 9.6, 0.5], target: [-2.8, -3.4, -23.7], fov: 28 },
     // 장면 5 끝: 열여섯 채가 모인 도시 전체. 왼쪽은 마지막 글 자리.
     town: { position: [96, 78, 132], target: [-20, -8, -16], fov: 38 },
   },
@@ -152,6 +176,8 @@ export const CAMERAS: Record<'wide' | 'tall', { desk: CameraSpot; floor: CameraS
     floor: { position: [9.5, 32, 48], target: [1.5, 5.4, 0], fov: 40 },
     building: { position: [22, 6, 62], target: [1.5, 1.0, 0], fov: 40 },
     city: { position: [44, 100, 140], target: [12, 20, -11], fov: 35 },
+    // 세로 화면은 거의 위에서 내려다본다: 비스듬하면 Claude 건물 돔이 앞을 가린다.
+    company: { position: [3.5, 36, 10], target: [2.0, 6.5, -23.7], fov: 42 },
     town: { position: [70, 200, 270], target: [14, 32, -12], fov: 42 },
   },
 }
@@ -167,7 +193,11 @@ export function cameraAt(p: number, aspect: number): CameraSpot {
   const s = sceneAt(p)
   if (s.scene === 5) {
     const k = smooth(0.02, 0.6, s.t)
-    return k === 0 ? set.city : between(set.city, set.town, k)
+    return k === 0 ? set.company : between(set.company, set.town, k)
+  }
+  if (s.scene === 4.5) {
+    const k = smooth(0.05, 0.5, s.t)
+    return k === 0 ? set.city : k === 1 ? set.company : between(set.city, set.company, k)
   }
   if (s.scene === 4) {
     const k = smooth(0.1, 0.7, s.t)

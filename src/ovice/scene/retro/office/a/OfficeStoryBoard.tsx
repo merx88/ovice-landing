@@ -47,7 +47,11 @@ const onCard = (shape: Shape, x: number, y: number) => extrudeLow(shape, 0.008, 
 const frame = extrudeLow(roundedFrameShape(BOARD.width, BOARD.height, BOARD.corner, BOARD.wall), BOARD.depth, 0.025).translate(0, middle, 0)
 /** Orange: the lining inside the frame, the hills of the first picture, the arch of the third and the notes' title lines. */
 const orange = join(
-  extrudeLow(roundedFrameShape(BOARD.width - BOARD.wall * 2 + 0.01, BOARD.height - BOARD.wall * 2 + 0.01, BOARD.corner - BOARD.wall, 0.03), BOARD.depth - 0.03, 0.006).translate(0, middle, -0.012),
+  extrudeLow(
+    roundedFrameShape(BOARD.width - BOARD.wall * 2 + 0.01, BOARD.height - BOARD.wall * 2 + 0.01, BOARD.corner - BOARD.wall, 0.03),
+    BOARD.depth - 0.03,
+    0.006,
+  ).translate(0, middle, -0.012),
   onCard(hill(0.2, 0.09), xs[0], pictureY - CARD.height / 2 + 0.03),
   onCard(doorFrame(0.1, 0.13, 0.05, 0.03, 3), xs[2], pictureY - CARD.height / 2 + 0.04),
   ...xs.map((x) => boxes([[0.12, 0.016, 0.008, x - 0.04, noteY + 0.05, cardZ + 0.012]])),
@@ -55,9 +59,16 @@ const orange = join(
 /** Paper: the six cards. */
 const cards = boxes(xs.flatMap((x) => [pictureY, noteY].map((y) => [CARD.width, CARD.height, 0.02, x, y, cardZ] as const)))
 /** Pale blue: the hills of the second picture and a far hill in the first. */
-const blue = join(onCard(hill(0.22, 0.08), xs[1], pictureY - CARD.height / 2 + 0.03), onCard(hill(0.12, 0.05), xs[0] + 0.05, pictureY - CARD.height / 2 + 0.03).translate(0, 0, -0.004))
+const blue = join(
+  onCard(hill(0.22, 0.08), xs[1], pictureY - CARD.height / 2 + 0.03),
+  onCard(hill(0.12, 0.05), xs[0] + 0.05, pictureY - CARD.height / 2 + 0.03).translate(0, 0, -0.004),
+)
 /** Dark: the text lines on the notes (with the board, below). */
-const lines = join(...xs.flatMap((x) => [0, 1, 2].map((row) => boxes([[0.18 - row * 0.03, 0.012, 0.008, x - 0.01 - row * 0.015, noteY - row * 0.035, cardZ + 0.012]]))))
+const lines = join(
+  ...xs.flatMap((x) =>
+    [0, 1, 2].map((row) => boxes([[0.18 - row * 0.03, 0.012, 0.008, x - 0.01 - row * 0.015, noteY - row * 0.035, cardZ + 0.012]])),
+  ),
+)
 /** The arrows between the pictures, cream as the frame. */
 const arrows = join(...[-CARD.gap / 2, CARD.gap / 2].map((x) => onCard(arrow(), x, pictureY).translate(0, 0, -0.02)))
 /** The dark board, the glowing strip over the cards, and the steel posts. */

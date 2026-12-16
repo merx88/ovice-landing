@@ -22,7 +22,8 @@ const base = slab(BASE.width, BASE.height, BASE.depth, 0.14, 0.03).translate(0, 
 // The slot, its dark mouth, the lip under it and the sheet sliding out
 const SLOT = { x: -0.18, y: BASE.foot + 0.22 } as const
 const slot = frame(0.66, 0.16, 0.03, 0.07, 0.035, 0.01).translate(SLOT.x, SLOT.y, BASE_FRONT)
-const mouth = box(0.6, 0.1, 0.01, SLOT.x, SLOT.y, BASE_FRONT - 0.005)
+// Its face a little proud of the base's front, behind the slot's: never in one plane with either
+const mouth = box(0.6, 0.1, 0.01, SLOT.x, SLOT.y, BASE_FRONT - 0.002)
 const lip = box(0.6, 0.03, 0.08, SLOT.x, SLOT.y - 0.1, BASE_FRONT + 0.03)
 const sheet = box(0.5, 0.012, 0.2, 0, 0, 0).rotateX(0.12).translate(SLOT.x, SLOT.y - 0.02, BASE_FRONT + 0.07)
 // The panel at the right, its button and a little bar under it
@@ -40,7 +41,8 @@ const PRESS_Z = HOUSING.z + 0.02
 const plate = box(0.6, 0.03, 0.26, 0, BASE_TOP + 0.115, PRESS_Z)
 const papers = box(0.5, 0.15, 0.22, 0, BASE_TOP + 0.205, PRESS_Z)
 const press = box(0.56, 0.04, 0.26, 0, BASE_TOP + 0.33, PRESS_Z)
-const screw = merge([post(0.025, HOUSING_TOP - BASE_TOP - 0.33, 0, BASE_TOP + 0.33, PRESS_Z, 10), post(0.03, 0.06, 0, HOUSING_TOP, HOUSING.z, 10)])
+// The screw's top inside the post on the housing, not in one plane with the housing's top
+const screw = merge([post(0.025, HOUSING_TOP - BASE_TOP - 0.32, 0, BASE_TOP + 0.33, PRESS_Z, 10), post(0.03, 0.06, 0, HOUSING_TOP, HOUSING.z, 10)])
 const knob = new CylinderGeometry(0.1, 0.1, 0.06, 16).translate(0, HOUSING_TOP + 0.09, HOUSING.z)
 
 // The vent on the right side: an orange disc ridged across

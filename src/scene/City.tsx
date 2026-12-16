@@ -25,7 +25,9 @@ import { PowerPlant, STACK_TOP, STACKS } from '../ovice/scene/city/buildings/Pow
 import { TREE_GEOMETRY, TREE_KINDS } from '../ovice/scene/city/treeModels'
 import { CITY, GROUND_Y, ROADS, TOWN, TOWN_MIDDLE, TOWN_SIZE, type BuildingName, type CityBuilding, type TownModel } from '../story/city'
 import { progress } from '../story/progress'
-import { buildingLabelOpacity, roadsAt, sceneAt, shellRiseAt, siteFloorsAt, smokeAt, townPopAt } from '../story/timeline'
+import { buildingLabelOpacity, companyOpenAt, roadsAt, sceneAt, shellRiseAt, siteFloorsAt, smokeAt, townPopAt } from '../story/timeline'
+import type { SkillRoomKey } from '../story/skills'
+import { CompanyInside } from './CompanyInside'
 
 const spot = (name: BuildingName) => CITY.find((b) => b.name === name) as CityBuilding
 
@@ -139,6 +141,14 @@ function ClaudeShell() {
   return <ClaudeBuilding position={b.at} scale={[b.scale, b.scale * rise, b.scale]} />
 }
 
+/** 도구 회사 겉모습: 회사 안 장면에서 카메라가 다가가면 땅으로 내려앉고(그 자리에 속이 올라온다), 장면 5에서 다시 선다. */
+function Company() {
+  const open = useStore(progress, (s) => Math.round(companyOpenAt(s.p) * 40) / 40)
+  const b = spot('company')
+  if (open >= 1) return null
+  return <CompanyTwo position={b.at} scale={[b.scale, b.scale * (1 - open), b.scale]} />
+}
+
 /** 공사장: 스크롤할수록(일할수록) 층이 올라간다. */
 function Site() {
   const floors = useStore(progress, (s) => siteFloorsAt(s.p))
@@ -215,7 +225,7 @@ function Label({ name, text }: { name: BuildingName; text: { name: string; role:
 }
 
 /** 장면 4부터 보이는 것들: 땅, 다른 세 건물, 연기, 이름표, (장면 5) 둘레 건물. Claude 겉모습은 따로(장면 4 시작부터 자람). */
-export function City({ names }: { names: BuildingNames }) {
+export function City({ names, roomNames }: { names: BuildingNames; roomNames: Record<SkillRoomKey, string> }) {
   const shown = useStore(progress, (s) => inScene4(s.p))
   const town = useRef<Group>(null)
   return (
@@ -223,7 +233,8 @@ export function City({ names }: { names: BuildingNames }) {
       <ClaudeShell />
       <group ref={town} visible={shown}>
         <Ground />
-        <CompanyTwo position={spot('company').at} scale={spot('company').scale} />
+        <Company />
+        <CompanyInside at={spot('company').at} roomNames={roomNames} />
         <Site />
         <PowerPlant position={spot('plant').at} scale={spot('plant').scale} />
         <Smoke />

@@ -19,7 +19,7 @@ const HUB = { y: DIAL.y - DIAL.height / 2 + 0.035, radius: 0.15 } as const
 /** The scale's sweep either side of straight up. */
 export const GAUGE_SWEEP = 1.05
 /** Where the needle points for a fill from 0 to 1: from the scale's left end to its right. */
-export const needleTurn = (fill: number) => GAUGE_SWEEP - Math.min(1, Math.max(0, fill)) * GAUGE_SWEEP * 2
+const needleTurn = (fill: number) => GAUGE_SWEEP - Math.min(1, Math.max(0, fill)) * GAUGE_SWEEP * 2
 const SWEEP = GAUGE_SWEEP
 /** Where the needle points with no fill given, as on the sheet: about 70 of 100. */
 const SHEET_FILL = 0.71

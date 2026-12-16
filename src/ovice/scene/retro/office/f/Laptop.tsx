@@ -57,7 +57,11 @@ const cream = join([
 ])
 
 /** The camera in the bezel's top, moved up the lid before it is tipped. */
-const camera = placed(new BoxGeometry(0.022, 0.007, 0.006).translate(0, LID.length - 0.006 - LID.bezel / 2, LID.depth / 2 + 0.006), [0, top + 0.006, HINGE.z], [-LID.tilt, 0, 0])
+const camera = placed(
+  new BoxGeometry(0.022, 0.007, 0.006).translate(0, LID.length - 0.006 - LID.bezel / 2, LID.depth / 2 + 0.006),
+  [0, top + 0.006, HINGE.z],
+  [-LID.tilt, 0, 0],
+)
 const dark = join([keys, camera])
 const screen = lid(panel(LID.width - 0.012 - LID.bezel * 2 + 0.006, LID.length - 0.012 - LID.bezel * 2 + 0.006, 0.006, 0.012, 0, 1), LID.depth / 2 + 0.001)
 

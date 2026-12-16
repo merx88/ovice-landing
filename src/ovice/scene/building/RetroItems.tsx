@@ -14,7 +14,7 @@ import { OfficeScreenBench } from '../retro/office/a/OfficeScreenBench'
 import { OfficeStoryBoard } from '../retro/office/a/OfficeStoryBoard'
 import { OfficeTable } from '../retro/office/a/OfficeTable'
 import { OfficeWhiteboard } from '../retro/office/a/OfficeWhiteboard'
-import { ArchiveShelf } from '../retro/office/b/ArchiveShelf'
+import { ArchiveShelf, SHELF_BOOKS } from '../retro/office/b/ArchiveShelf'
 import { Bookshelf } from '../retro/office/b/Bookshelf'
 import { CardPile } from '../retro/office/b/CardPile'
 import { Compactor } from '../retro/office/b/Compactor'
@@ -26,7 +26,6 @@ import { OfficeBackdrop } from '../retro/office/c/Backdrop'
 import { OfficeCoatStand } from '../retro/office/c/CoatStand'
 import { OfficeGauge } from '../retro/office/c/Gauge'
 import { OfficeMailbox } from '../retro/office/c/Mailbox'
-import { OfficeReception } from '../retro/office/c/Reception'
 import { OfficeServerRack } from '../retro/office/c/ServerRack'
 import { OfficeStudioLight } from '../retro/office/c/StudioLight'
 import { OfficeTestLight } from '../retro/office/c/TestLight'
@@ -40,11 +39,29 @@ import { Rug } from '../retro/office/d/Rug'
 import { Sectional } from '../retro/office/d/Sectional'
 import { SideTable } from '../retro/office/d/SideTable'
 import { Stool } from '../retro/office/d/Stool'
+import { OfficeChartWall } from '../retro/office/e/ChartWall'
+import { OfficeDatabaseTanks } from '../retro/office/e/DatabaseTanks'
 import { Laptop } from '../retro/office/f/Laptop'
+import { MonitorWall } from '../retro/office/f/MonitorWall'
 import { OfficeChair } from '../retro/office/f/OfficeChair'
 import { RoundRug } from '../retro/office/f/RoundRug'
+import { Arcade } from '../retro/office/g/Arcade'
+import { Bench } from '../retro/office/g/Bench'
+import { BigTreePlanter } from '../retro/office/g/BigTreePlanter'
+import { CoffeeCounter } from '../retro/office/g/CoffeeCounter'
+import { DraftingTable } from '../retro/office/g/DraftingTable'
+import { FloorLamp } from '../retro/office/g/FloorLamp'
+import { InspectionBench } from '../retro/office/g/InspectionBench'
+import { LongSofa } from '../retro/office/g/LongSofa'
+import { MeetingChair } from '../retro/office/g/MeetingChair'
+import { NarrowMonitorWall } from '../retro/office/g/NarrowMonitorWall'
+import { ParcelShelf } from '../retro/office/g/ParcelShelf'
+import { PingPongTable } from '../retro/office/g/PingPongTable'
+import { RoundMeetingTable } from '../retro/office/g/RoundMeetingTable'
+import { ShippingCounter } from '../retro/office/g/ShippingCounter'
+import { WallSkillBoard } from '../retro/office/g/WallSkillBoard'
 import { Baked } from '../retro/Baked'
-import { SUMMARY_SHELF } from './measures'
+import { MOOD_BOARD, STORY_BOARD, SUMMARY_SHELF } from './measures'
 import type { Item } from './plan'
 import { KEEP_UNMERGED } from './StaticMerge'
 
@@ -54,8 +71,8 @@ const OF = {
   rug: { width: 3.8, depth: 2.3 },
   roundRug: { radius: 1 },
   cards: 6,
-  /** The steps the archive shelf fills in (see its model). */
-  shelfSteps: 6,
+  /** The steps the archive shelf fills in: a book at a time (see its model). */
+  shelfSteps: SHELF_BOOKS,
 } as const
 /** How much lower the hub stands than drawn: its canopy's top under the walls' tops, well under the shade over a resting floor. */
 const HUB_FIT = 2.64 / 2.72
@@ -123,7 +140,8 @@ export function retroThing(item: Item, items: readonly Item[] = []): ReactNode |
       // It hung on the wall by its middle; the sheet's stands on the floor before the wall.
       return floored(AT.whiteboard, <OfficeWhiteboard />)
     case 'storyBoard':
-      return floored(AT.storyBoard, <OfficeStoryBoard />)
+      // One narrower than the sheet's (a room of one slot) is the sheet's, drawn narrower.
+      return floored(AT.storyBoard, <OfficeStoryBoard scale={[(item.width ?? STORY_BOARD.width) / STORY_BOARD.width, 1, 1]} />)
     case 'screenBench':
       return <OfficeScreenBench position={position} rotation={rotation} />
     case 'folders':
@@ -159,13 +177,11 @@ export function retroThing(item: Item, items: readonly Item[] = []): ReactNode |
     case 'sectional':
       // The plain sofa's seats are not round its origin: the sheet's sofa stands where the RetroFuture one did.
       return on(AT.sectional, <Sectional />)
-    case 'reception':
-      return <OfficeReception position={position} rotation={rotation} />
     case 'wallCubes':
       // Hung by its middle, its back to the wall.
       return on([0, -AT.wallCubes.hung, AT.wallCubes.out], <WallCubes />)
     case 'moodBoard':
-      return on([0, -AT.moodBoard.hung, AT.moodBoard.out], <MoodBoard />)
+      return on([0, -AT.moodBoard.hung, AT.moodBoard.out], <MoodBoard scale={[(item.width ?? MOOD_BOARD.width) / MOOD_BOARD.width, 1, 1]} />)
     case 'archiveShelf': {
       // It fills while the floor is drawn, so it is kept out of the floor's merge; each fill of it is baked into a mesh or two of its own.
       const step = Math.round(Math.min(1, Math.max(0, item.fill)) * OF.shelfSteps)
@@ -195,7 +211,10 @@ export function retroThing(item: Item, items: readonly Item[] = []): ReactNode |
       // On the summary shelf, where there is one; else on the floor before the wall it hung on. Its needle, which turns as the context fills, is kept out of the floor's merge.
       return items.some((other) => other.kind === 'summaryShelf')
         ? <></>
-        : floored([0, 0, (GAUGE_DRAWN.depth * GAUGE_DRAWN.alone) / 2 + 0.02], <OfficeGauge fill={item.fill} needleData={KEEP_UNMERGED} scale={GAUGE_DRAWN.alone} />)
+        : floored(
+            [0, 0, (GAUGE_DRAWN.depth * GAUGE_DRAWN.alone) / 2 + 0.02],
+            <OfficeGauge fill={item.fill} needleData={KEEP_UNMERGED} scale={GAUGE_DRAWN.alone} />,
+          )
     case 'mailbox':
       // Its sign lights up as cards come: it is kept out of the floor's merge, with all of it.
       return (
@@ -220,6 +239,44 @@ export function retroThing(item: Item, items: readonly Item[] = []): ReactNode |
       return <OfficeBackdrop position={position} rotation={rotation} />
     case 'studioLight':
       return <OfficeStudioLight position={position} rotation={rotation} />
+    case 'monitorWall':
+      return <MonitorWall position={position} rotation={rotation} />
+    case 'chartWall':
+      return <OfficeChartWall position={position} rotation={rotation} />
+    case 'databaseTanks':
+      return <OfficeDatabaseTanks position={position} rotation={rotation} />
+    case 'skillBoard':
+      // The owner's wall skill board, as wide as the board, hung on the wall by its middle (it is drawn from the middle of its foot),
+      // without its tiles: the room's skills are written over its face, apart (`SkillBoards`).
+      return on([0, -item.height / 2, 0], <WallSkillBoard width={item.width} tiles={false} />)
+    case 'roundMeetingTable':
+      return <RoundMeetingTable position={position} rotation={rotation} />
+    case 'meetingChair':
+      return <MeetingChair position={position} rotation={rotation} />
+    case 'inspectionBench':
+      return <InspectionBench position={position} rotation={rotation} />
+    case 'narrowMonitorWall':
+      return <NarrowMonitorWall position={position} rotation={rotation} />
+    case 'parcelShelf':
+      return <ParcelShelf position={position} rotation={rotation} />
+    case 'shippingCounter':
+      return <ShippingCounter position={position} rotation={rotation} />
+    case 'draftingTable':
+      return <DraftingTable position={position} rotation={rotation} />
+    case 'coffeeCounter':
+      return <CoffeeCounter position={position} rotation={rotation} />
+    case 'longSofa':
+      return <LongSofa position={position} rotation={rotation} />
+    case 'bigTreePlanter':
+      return <BigTreePlanter position={position} rotation={rotation} />
+    case 'bench':
+      return <Bench position={position} rotation={rotation} />
+    case 'floorLamp':
+      return <FloorLamp position={position} rotation={rotation} />
+    case 'pingPongTable':
+      return <PingPongTable position={position} rotation={rotation} />
+    case 'arcade':
+      return <Arcade position={position} rotation={rotation} />
     default:
       return null
   }

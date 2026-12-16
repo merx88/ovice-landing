@@ -22,7 +22,11 @@ const rimShape = (() => {
 })()
 // Its bevel well under half the rim: a bevel eats into the rim from both of its edges
 const rim = extrudeLow(rimShape, SIZE.depth, 0.03).translate(0, MIDDLE, 0)
-const felt = extrudeLow(capsuleRect(SIZE.width - SIZE.rim * 2 + 0.01, SIZE.height - SIZE.rim * 2 + 0.01, SIZE.top - SIZE.rim, SIZE.bottom - SIZE.rim / 2), SIZE.depth - 0.035, 0)
+const felt = extrudeLow(
+  capsuleRect(SIZE.width - SIZE.rim * 2 + 0.01, SIZE.height - SIZE.rim * 2 + 0.01, SIZE.top - SIZE.rim, SIZE.bottom - SIZE.rim / 2),
+  SIZE.depth - 0.035,
+  0,
+)
   .translate(0, MIDDLE, -0.0175)
 
 /** A card pinned to the felt: `width` × `height`, its middle at (x, y), turned by `tilt`. */

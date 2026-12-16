@@ -1,4 +1,5 @@
 // 페이지 글. 한국어와 영어 둘 다 같은 모양으로 둔다.
+import type { SkillRoomKey } from './story/skills'
 export type Lang = 'ko' | 'en'
 
 export interface StoryText {
@@ -49,6 +50,10 @@ export interface Content {
   /** 장면 4: 건물 네 채와 각자 하는 일. */
   scene4: StoryText
   buildingNames: BuildingNames
+  /** 도구 회사 안(장면 4와 5 사이): 스킬마다 방이 있고 그 방 직원이 일한다. */
+  skills: StoryText
+  /** 스킬 방 이름. */
+  skillRooms: Record<SkillRoomKey, string>
   /** 장면 5: 모여서 도시가 된다. 마지막 부름(곧 나와요). */
   scene5: StoryText
   faq: FaqContent
@@ -95,6 +100,12 @@ export const CONTENT: Record<Lang, Content> = {
       site: { name: '공사장', role: '프로젝트마다 하나' },
       plant: { name: '발전소', role: '쓴 만큼 연기가 나요' },
     },
+    skills: {
+      eyebrow: '도구 회사 안',
+      title: '스킬마다\n방이 하나씩',
+      description: '깔아 둔 도구의 스킬들이 방을 나눠 쓰고,\n일이 오면 그 방 직원이 맡아요.',
+    },
+    skillRooms: { ask: '질문·계획방', run: '실행방', check: '검사·고치기방' },
     scene5: {
       eyebrow: '내 Claude Code의 작은 도시',
       title: '모이면\n도시가 돼요',
@@ -171,6 +182,12 @@ export const CONTENT: Record<Lang, Content> = {
       site: { name: 'Building site', role: 'One per project' },
       plant: { name: 'Power plant', role: 'Smoke shows your usage' },
     },
+    skills: {
+      eyebrow: 'Inside a tool company',
+      title: 'A room\nfor every skill',
+      description: 'The skills of a tool you install share the rooms,\nand each room’s teammate takes the work.',
+    },
+    skillRooms: { ask: 'Ask & plan room', run: 'Run room', check: 'Test & fix room' },
     scene5: {
       eyebrow: 'Your Claude Code, as a tiny city',
       title: 'Together,\nthey make a city',

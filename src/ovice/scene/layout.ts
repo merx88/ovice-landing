@@ -18,7 +18,7 @@ export interface CameraSpec {
 // --- Desk -------------------------------------------------------------------
 
 export const DESK_SIZE = { width: 2.4, depth: 0.8, height: 0.58, thickness: 0.1 } as const
-export const DESK_POS = [0, 0, 0] as const
+const DESK_POS = [0, 0, 0] as const
 export const DESK_TOP_Y = DESK_POS[1] + DESK_SIZE.height
 
 // --- Character anchors ------------------------------------------------------

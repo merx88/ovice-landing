@@ -26,15 +26,25 @@ const orange = join(
     [0.42, 0.26].map((y) => new CylinderGeometry(0.06, 0.06, 0.02, 12).rotateZ(Math.PI / 2).translate(side * (FRAME.width / 2 + 0.004), y, 0.01)),
   ),
   ...TRAY.rows.flatMap((y) =>
-    [0, 1, 2].map((column) => boxes([[TRAY.width - 0.02, 0.025, 0.012, TRAY.left + column * (TRAY.width + TRAY.gap), y + 0.005, BOARD.back + TRAY.depth + 0.036]])),
+    [0, 1, 2].map((column) => {
+      const x = TRAY.left + column * (TRAY.width + TRAY.gap)
+      return boxes([[TRAY.width - 0.02, 0.025, 0.012, x, y + 0.005, BOARD.back + TRAY.depth + 0.036]])
+    }),
   ),
 )
 /** The white board in the opening, its top round as the lining's. */
-const board = extrudeLow(roundTop(innerWidth - LINING * 2 + 0.02, innerHeight - LINING - BOARD.foot + 0.01, innerRound - LINING, 4), 0.02, 0).translate(0, BOARD.foot, BOARD.back)
+const board = extrudeLow(
+  roundTop(innerWidth - LINING * 2 + 0.02, innerHeight - LINING - BOARD.foot + 0.01, innerRound - LINING, 4),
+  0.02,
+  0,
+).translate(0, BOARD.foot, BOARD.back)
 /** Steel: the trays, stood out from the board. */
 const trays = boxes(
   TRAY.rows.flatMap((y) =>
-    [0, 1, 2].map((column) => [TRAY.width, TRAY.height, TRAY.depth, TRAY.left + column * (TRAY.width + TRAY.gap), y, BOARD.back + TRAY.depth / 2 + 0.03] as const),
+    [0, 1, 2].map((column) => {
+      const x = TRAY.left + column * (TRAY.width + TRAY.gap)
+      return [TRAY.width, TRAY.height, TRAY.depth, x, y, BOARD.back + TRAY.depth / 2 + 0.03] as const
+    }),
   ),
 )
 

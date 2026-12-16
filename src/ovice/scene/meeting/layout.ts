@@ -35,6 +35,8 @@ export const TABLE = {
 
 /** A stool: a thick round seat on three round legs that lean outwards. It is as high as the desk's chair, so that one sits at a table on it as on that. */
 export const STOOL = { seatHeight: SEAT_HEIGHT, seatRadius: 0.225, seatThickness: 0.085 } as const
+/** How far from its axis a stool reaches on the floor: to the outside of its three leaning legs' feet. */
+export const STOOL_REACH = 0.245
 
 /** Distance of the stools round the table from the column. */
 const STOOL_RING = 1.5

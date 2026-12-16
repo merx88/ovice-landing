@@ -29,7 +29,7 @@ export const merge = (parts: readonly BufferGeometry[]): BufferGeometry => merge
  * A rectangle `width` × `height` around (x, y), its top corners rounded by `top` and its bottom ones by
  * `bottom`, each corner in 4 straight pieces, traced onto `path`. Extrusion turns holes the right way round.
  */
-export function outlineOn<T extends Path>(path: T, width: number, height: number, top: number, bottom = top, x = 0, y = 0): T {
+function outlineOn<T extends Path>(path: T, width: number, height: number, top: number, bottom = top, x = 0, y = 0): T {
   const [w, h] = [width / 2, height / 2]
   const corners: [number, number, number, number][] = [
     [x + w - bottom, y - h + bottom, bottom, -Math.PI / 2],

@@ -14,3 +14,9 @@
 `scene/city/buildings/{ClaudeBuilding,PowerPlant,low}`, `scene/city/bake`, `scene/building/{Lift,Floor,StaticMerge,Shell}`,
 `scene/{geometry,demand}`, `scene/retro/{palette,materials}`. 옛 `scene/building/Elevator.tsx`는 앱에서 `Lift.tsx`로 합쳐져 지웠다.
 나머지 파일은 아직 예전(`b8bc176`) 그대로다. `character/outfits.ts`에는 랜딩 주인공용 `silver`를 더했다.
+
+## 2026-12-16 도구 회사 안 장면용으로 더 가져옴
+
+'도구 회사 안' 장면이 앱의 도구 회사 층 만들기(`scene/floors/kit.ts`)를 쓰려고, 그것과 층 그리기(`scene/building/FloorScene.tsx`)가
+기대는 파일을 앱(`54afa64`)에서 함께 가져왔다: `building/offices/{index,layout}`, `i18n`, `scene/building/{plan,measures,RetroItems}`,
+`scene/layout`, `scene/meeting/layout`, `scene/retro/office/*`(가구), `character/clips/*`, `theme/tokens`, `store/settings`.

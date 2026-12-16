@@ -11,6 +11,9 @@ import {
   scene3TextOpacity,
   scene4TextOpacity,
   scene5TextOpacity,
+  skillsTextOpacity,
+  companyOpenAt,
+  roomLabelOpacity,
   shellRiseAt,
   siteFloorsAt,
   smokeAt,
@@ -154,8 +157,44 @@ describe('장면 4: 건물 네 채', () => {
   })
 })
 
+describe('도구 회사 안: 스킬마다 방', () => {
+  const startOfSkills = (STORY.scene1 + STORY.scene2 + STORY.scene3 + STORY.scene4) / STORY.total
+  const startOf5 = startOfSkills + STORY.skills / STORY.total
+  const atSkills = (t: number) => startOfSkills + (startOf5 - startOfSkills) * t
+
+  it('장면 4와 5 사이에 낀다', () => {
+    expect(sceneAt(atSkills(0.5)).scene).toBe(4.5)
+    expect(sceneAt(startOf5 + 0.0001).scene).toBe(5)
+  })
+
+  it('장면 4 글과 건물 이름표는 사라지고, 회사가 열린 뒤 글과 방 이름표가 나타난다', () => {
+    expect(scene4TextOpacity(startOfSkills)).toBe(1)
+    expect(scene4TextOpacity(atSkills(0.2))).toBe(0)
+    expect(buildingLabelOpacity('company', atSkills(0.2))).toBe(0)
+    expect(companyOpenAt(startOfSkills)).toBe(0)
+    expect(companyOpenAt(atSkills(0.5))).toBe(1)
+    expect(skillsTextOpacity(atSkills(0.3))).toBe(0)
+    expect(skillsTextOpacity(atSkills(0.8))).toBe(1)
+    expect(roomLabelOpacity(atSkills(0.8))).toBe(1)
+  })
+
+  it('장면 5가 시작되면 회사는 다시 닫히고 글과 이름표는 사라진다', () => {
+    expect(companyOpenAt(startOf5 + 0.2 * (1 - startOf5))).toBe(0)
+    expect(skillsTextOpacity(startOf5 + 0.2 * (1 - startOf5))).toBe(0)
+    expect(roomLabelOpacity(startOf5 + 0.2 * (1 - startOf5))).toBe(0)
+  })
+
+  it('카메라는 도시에서 회사로 다가간다', () => {
+    for (const aspect of [1.6, 0.46]) expect(dist(cameraAt(startOf5, aspect))).toBeLessThan(dist(cameraAt(startOfSkills, aspect)))
+  })
+
+  it('움직임 줄이기: 회사 안 장면에 들어서면 그 장면 끝', () => {
+    expect(snapAt(atSkills(0.3))).toBeCloseTo(startOf5, 5)
+  })
+})
+
 describe('장면 5: 모여서 도시가 된다', () => {
-  const startOf5 = (STORY.scene1 + STORY.scene2 + STORY.scene3 + STORY.scene4) / STORY.total
+  const startOf5 = (STORY.scene1 + STORY.scene2 + STORY.scene3 + STORY.scene4 + STORY.skills) / STORY.total
   const at5 = (t: number) => startOf5 + (1 - startOf5) * t
 
   it('장면 5가 마지막 장면이다', () => {
@@ -163,10 +202,8 @@ describe('장면 5: 모여서 도시가 된다', () => {
     expect(sceneAt(1)).toEqual({ scene: 5, t: 1 })
   })
 
-  it('장면 4 글과 건물 이름표는 사라지고, 마지막 글이 나타난다', () => {
-    expect(scene4TextOpacity(startOf5)).toBe(1)
+  it('마지막 글이 나타난다', () => {
     expect(scene4TextOpacity(at5(0.2))).toBe(0)
-    expect(buildingLabelOpacity('plant', startOf5)).toBe(1)
     expect(buildingLabelOpacity('plant', at5(0.2))).toBe(0)
     expect(scene5TextOpacity(startOf5)).toBe(0)
     expect(scene5TextOpacity(1)).toBe(1)
@@ -192,7 +229,8 @@ describe('장면 5: 모여서 도시가 된다', () => {
 
   it('움직임 줄이기: 장면 4에 들어서면 장면 4 끝, 장면 5에 들어서면 맨 끝', () => {
     const startOf4 = (STORY.scene1 + STORY.scene2 + STORY.scene3) / STORY.total
-    expect(snapAt(startOf4 + (startOf5 - startOf4) * 0.3)).toBeCloseTo(startOf5, 5)
+    const startOfSkills = startOf4 + STORY.scene4 / STORY.total
+    expect(snapAt(startOf4 + (startOfSkills - startOf4) * 0.3)).toBeCloseTo(startOfSkills, 5)
     expect(snapAt(at5(0.3))).toBe(1)
   })
 })

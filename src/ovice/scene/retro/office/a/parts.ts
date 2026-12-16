@@ -55,5 +55,15 @@ export const slab = (width: number, depth: number, corner: number, base: number,
   blockLow(roundRect(width, depth, corner, steps), base, height, bevel).translate(x, 0, z)
 
 /** A rounded panel standing up, facing +z: `width` × `height` with its middle at (x, y), `depth` thick about z. */
-export const panel = (width: number, height: number, corner: number, depth: number, bevel: number, x: number, y: number, z: number, steps = 4): BufferGeometry =>
+export const panel = (
+  width: number,
+  height: number,
+  corner: number,
+  depth: number,
+  bevel: number,
+  x: number,
+  y: number,
+  z: number,
+  steps = 4,
+): BufferGeometry =>
   extrudeLow(roundRect(width, height, corner, steps), depth, bevel).translate(x, y, z)

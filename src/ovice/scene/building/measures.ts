@@ -49,7 +49,6 @@ export const PARTITION_SCREEN = { width: 3.2, panel: 0.95, tube: 0.055, lift: 0.
 /** How far its feet reach out either side of it. */
 export const PARTITION_SCREEN_FEET = 0.23 + PARTITION_SCREEN.tube
 export const PARTITION_SCREEN_HEIGHT = PARTITION_SCREEN.lift + PARTITION_SCREEN.panel + PARTITION_SCREEN.tube
-export const RECEPTION = { width: 2.3, height: 0.98, depth: 0.52, plinth: 0.11, work: { height: 0.62, depth: 0.62 } } as const
 export const WALL_CUBES = { width: 2.5, height: 1.04, depth: 0.36 } as const
 export const WHITEBOARD = { width: 2.6, height: 1.45 } as const
 /** What is written on a whiteboard: three lines. */
@@ -76,3 +75,47 @@ export const SUMMARY_SHELF = { width: 2.6, height: 0.62, depth: 0.42, volumes: 1
 export const TEST_LIGHT = { foot: 0.09, height: 0.47 } as const
 /** A test light's state: red for failing, green for passing, off for not run. */
 export type TestState = 'red' | 'green' | 'off'
+
+// --- The owner's big pieces the kit rooms stand (groups e and f) ---------------------------------------
+
+/** The owner's monitor wall (OF f): its long base on the floor, and how high its sign reaches. */
+export const MONITOR_WALL = { width: 2.2, depth: 0.46, height: 1.55 } as const
+/** The owner's chart wall (OF e): its board, the feet it stands on, and how high its tab reaches. */
+export const CHART_WALL = { width: 1.8, depth: 0.36, height: 1.72 } as const
+/** The owner's database tanks (OF e): their plinth, and how high the tall stack reaches. */
+export const DATABASE_TANKS = { width: 1.64, depth: 1.1, height: 1.06 } as const
+
+// --- The owner's pieces of group g (2026-12-06), what the rooms and lounges stood in for until they were drawn ------
+// Each faces +z, its origin on the floor under its middle unless it says; what it covers is measured off its model.
+
+/** The round meeting table of a 질문방: its top's radius and height. */
+export const ROUND_MEETING_TABLE = { radius: 0.55, top: 0.58 } as const
+/** The meeting chair: what it covers of the floor (half its width, how far behind its origin and before it), and how high its back is. Sat as the office chair is. */
+export const MEETING_CHAIR = { halfWidth: 0.255, back: 0.32, front: 0.25, height: 0.74 } as const
+/** The inspection bench of a 검사방: how wide, how far behind its middle and before it, its top, and how high its lamp reaches. */
+export const INSPECTION_BENCH = { width: 1.0, back: 0.395, front: 0.41, top: 0.58, height: 1.145 } as const
+/** The narrow monitor wall, two of which stand against the back wall of a 검사방 of one slot. */
+export const NARROW_MONITOR_WALL = { width: 0.77, depth: 0.46, height: 1.55 } as const
+/** The parcel shelf of a 출시방. */
+export const PARCEL_SHELF = { width: 1.02, depth: 0.51, height: 1.0 } as const
+/** The shipping counter of a 출시방: its striped front to +z, whoever works it behind it. */
+export const SHIPPING_COUNTER = { width: 2.0, depth: 0.94, height: 0.92 } as const
+/** The drafting table of a 디자인방: how wide, how far behind its middle and before it, how high, and where the chair drawn up to it stands (before it). */
+export const DRAFTING_TABLE = { width: 1.31, back: 0.43, front: 0.5, height: 1.16, chair: 0.97 } as const
+/**
+ * The coffee counter of a café, its back to the wall: how wide, how far behind and before its middle, its top
+ * and the machine's top, and the free stretch of its top either side of the machine (from how far out to how far).
+ */
+export const COFFEE_COUNTER = { width: 1.5, back: 0.325, front: 0.344, top: 0.86, height: 1.5, free: { from: 0.5, to: 0.72, depth: 0.27 } } as const
+/** The long sofa of a nap corner: how wide, how far behind and before its middle, how high, its three seats across, and the front of its seats. */
+export const LONG_SOFA = { width: 2.42, back: 0.485, front: 0.5, height: 0.86, seats: [-0.647, 0, 0.647], seatFront: 0.5 } as const
+/** The big tree in its pot, of a garden: the pot's radius (its crown is over one's head), and how high it reaches. */
+export const BIG_TREE_PLANTER = { pot: 0.47, height: 1.86 } as const
+/** The garden bench for two: how wide and deep, and its two seats across (a little more than half a metre apart). As high as the stool (`STOOL`). */
+export const BENCH = { width: 1.06, depth: 0.4, seats: [-0.26, 0.26] } as const
+/** The floor lamp: its round foot on the origin, its shade out to +x (`reach`), high. */
+export const FLOOR_LAMP = { foot: 0.2, reach: 0.5, height: 1.505 } as const
+/** The table tennis table, its length along z: how wide, long and high, and where its players stand (from its middle, along z). */
+export const PING_PONG_TABLE = { width: 1.16, length: 2.0, height: 0.77, player: 1.4 } as const
+/** The arcade cabinet: how wide, how far behind and before its middle, how high, and where its player stands (before it, turned to it). */
+export const ARCADE = { width: 0.92, back: 0.52, front: 0.5, height: 1.55, player: 0.85 } as const

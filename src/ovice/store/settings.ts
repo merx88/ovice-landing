@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { safeLoad } from './storage'
 
-export interface SettingsState {
+interface SettingsState {
   /** Whether motion is kept to what tells something: the OS preference, unless a choice was stored. */
   reduceMotion: boolean
 }

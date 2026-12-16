@@ -21,7 +21,11 @@ const spine = extrudeLow(roundTop(0.135, TOP - FOOT.height + 0.005, 0.06, 3), 0.
 /** The lower lamps: their ends are hidden by the foot, the rings and the lamp above, so only their sides are drawn. */
 const lamp = new CylinderGeometry(LAMP.radius, LAMP.radius, LAMP.height, 12, 1, true).translate(0, LAMP.height / 2, 0)
 const topLamp = roundedCylinder(LAMP.radius, LAMP.radius, LAMP.height, 0.029, 10)
-const rings = merged([1, 2].map((index) => roundedCylinder(LAMP.radius + 0.006, LAMP.radius + 0.006, LAMP.ring, 0.004, 12).translate(0, lampY(index) - LAMP.ring, LAMP.z)))
+const rings = merged(
+  [1, 2].map((index) =>
+    roundedCylinder(LAMP.radius + 0.006, LAMP.radius + 0.006, LAMP.ring, 0.004, 12).translate(0, lampY(index) - LAMP.ring, LAMP.z),
+  ),
+)
 
 /** How bright a lamp is when it is lit, and when it is not. */
 const LIT = 0.9

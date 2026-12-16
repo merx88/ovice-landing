@@ -29,7 +29,13 @@ const seatZ = REAR + BACK + SEAT.depth / 2
 
 /** The plinth: an L under the seats and the chaise, set in a little from the sofa's outline (x across, y to the back). */
 function plinthOutline(): Shape {
-  const [l, r, back, front, seatsFront] = [LEFT + PLINTH.inset, RIGHT - PLINTH.inset, -(REAR + PLINTH.inset), -(FRONT - PLINTH.inset), -(REAR + BACK + SEAT.depth - PLINTH.inset)]
+  const [l, r, back, front, seatsFront] = [
+    LEFT + PLINTH.inset,
+    RIGHT - PLINTH.inset,
+    -(REAR + PLINTH.inset),
+    -(FRONT - PLINTH.inset),
+    -(REAR + BACK + SEAT.depth - PLINTH.inset),
+  ]
   const shape = new Shape()
   shape.moveTo(l, back)
   shape.lineTo(l, seatsFront)

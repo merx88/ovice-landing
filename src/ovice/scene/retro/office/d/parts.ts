@@ -39,7 +39,7 @@ export function pad(width: number, depth: number, height: number, round: number,
 }
 
 /** Where a part goes: moved to `at`, turned by `turn` (radians about x, y, z, in that order) and sized by `size`. */
-export interface Placing {
+interface Placing {
   at?: readonly [number, number, number]
   turn?: readonly [number, number, number]
   size?: readonly [number, number, number]

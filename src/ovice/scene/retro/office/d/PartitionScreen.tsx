@@ -42,7 +42,11 @@ const cream = merged([
 ])
 const orange = merged([
   // The lining inside the frame, its outside sunk into the frame: its inner part shows on the front and back too
-  extrudeLow(doorFrame(inner.width + LINING.sunk * 2, inner.height + LINING.sunk, inner.round + LINING.sunk, LINING.wall + LINING.sunk, 6), SIZE.depth + 0.006, 0.012),
+  extrudeLow(
+    doorFrame(inner.width + LINING.sunk * 2, inner.height + LINING.sunk, inner.round + LINING.sunk, LINING.wall + LINING.sunk, 6),
+    SIZE.depth + 0.006,
+    0.012,
+  ),
   // The bins' lids: plain boxes, a few centimetres across
   boxes(bins.map(([x, y]) => [BIN.width, BIN.lid, BIN.depth + 0.01, x, y + BIN.height + BIN.lid / 2, binZ] as const)),
   // Two dots on each of the frame's outer sides

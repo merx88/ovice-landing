@@ -70,17 +70,22 @@ export const tokens = {
   workshopFloor: '#F3EEE4',
   workshopWall: '#FBF8F3',
   workshopBand: '#D4B88E',
-  // The floors of an office built from a layout table (the office kit), from the bottom up: mint, butter,
-  // lavender and rose, each as pale as the other floors, with one wall for all four and a band of its own each.
+  // The departments of an office built from a layout table (the office kit), in the table's order: mint, butter,
+  // lavender, rose, sky and lime, each as pale as the other floors, with one wall for all and a band of its own each.
+  // Every floor of a department is in its colours.
   kitFloor1: '#E2F5EC',
   kitFloor2: '#FBF2D4',
   kitFloor3: '#EEE9FA',
   kitFloor4: '#FBE8F0',
+  kitFloor5: '#E1EFFB',
+  kitFloor6: '#EEF6DC',
   kitWall: '#FAF9F6',
   kitBand1: '#8ED5B3',
   kitBand2: '#EFCB62',
   kitBand3: '#B4A3EB',
   kitBand4: '#EFA4C4',
+  kitBand5: '#8CC2EE',
+  kitBand6: '#B9D86E',
   // The dark of a server rack and of the compactor, and the cork of the mood board.
   machineDark: '#2B2B33',
   cork: '#E3CDB2',
@@ -93,34 +98,40 @@ export const tokens = {
   laptopGray: '#B5B4B6',
 
   // The city (spec §5.1): its ground, its roads, the paving of its lots, and the pale concrete of a site's slabs.
-  /** The city's ground (2026-12-02, after the owner's toy board picture): cream paving, no longer grass. */
-  cityGround: '#FBE6D8',
-  /** The sides of the city's board: a thin cream lip under its paving, then orange. */
-  cityLandLip: '#F6D5C0',
+  /**
+   * The city's ground (2026-12-08, after the owner's isometric town picture): its roads and its paving of one
+   * family, a soft lavender, the roads the deeper, so that the ground keeps quiet and what stands on it shows.
+   */
+  cityGround: '#ECE8F4',
+  /** The sides of the city's board: a thin pale lip under its paving, then orange. */
+  cityLandLip: '#DCD7EA',
   cityEarth: '#EF7E22',
-  cityRoad: '#7D89A8',
-  cityLot: '#F1E3CF',
+  cityRoad: '#9A94BE',
+  /** The power plant's lot: a grey a shade darker than the plaza and the pavement round it. */
+  cityLot: '#CDCAD4',
   citySlab: '#E9E6E1',
   // The city plan (2026-11-30), after the owner's low-poly picture: the light pavement round every block, the
   // green of the lawns of the blocks away from the avenue and the deeper green of the parks, the paler asphalt of
   // the alleys and the car parks, the white of the lane dashes, crossings and bays, the pale slab of an empty lot
   // and its dashed edge, the cream stone of the Claude plaza, the playground's sand, its red slide, its yellow
   // chute and its blue ball, the round trees, and the street lamps' posts and lights.
-  cityPavement: '#FBEAD6',
+  cityPavement: '#E2DEEE',
+  /** The pale band round the top edge of the pavement, where its edge is rounded off. */
+  cityKerb: '#F1EFF8',
   cityLawn: '#A6DC6E',
   cityPark: '#98D461',
   /** The wires strung between utility poles. */
   cityWire: '#3A3A40',
-  cityParking: '#8C96B2',
+  cityParking: '#A9A3CB',
   cityMarking: '#FFFFFF',
-  cityPlaza: '#FFF3E4',
+  cityPlaza: '#EFECF6',
   citySand: '#F6DDA0',
   citySlide: '#F47B78',
   cityChute: '#F6BC1A',
-  cityBall: '#1E68E8',
+  cityMerryGoRound: '#1E68E8',
   cityTree: '#6FA65B',
   /** The light in the windows of a building at work: warm white, as of lamps lit inside. */
-  cityWindowLight: '#FFF7E6',
+  cityWindowLight: '#FFF2A6',
   /** What a building at rest is dimmed by: its colours times this, a little toward dusk blue. */
   cityAsleep: '#8A8FA6',
   // The Claude building in the city (§5.1): Claude's own clay.
