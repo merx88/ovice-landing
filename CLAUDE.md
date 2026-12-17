@@ -16,7 +16,7 @@
 - 도구 회사 세 곳 (소유자 고름, 2026-12-17): 그 장면에서 스크롤하면 GitHub 별이 많은 **superpowers → Anthropic skills → ui-ux-pro-max** 순서로 회사가 바뀐다. 방과 스킬은 앱 배치표에서 셋씩 골랐다(`src/story/skills.ts`).
 - 건물 네 채 (2026-12-05): **Claude 건물**(대화마다 직원 한 명이 일함) · **도구 회사**(깔아 둔 도구마다 회사 하나) · **공사장**(프로젝트마다 하나, 일할수록 층이 올라감) · **발전소**(사용량, 많이 쓰면 연기가 짙어짐). 앱 `src/scene/city`의 `ClaudeHouse` · `Company` · `Site` · `PowerPlant`.
 - 만드는 도구 (2026-12-05): Vite + React + TypeScript + Tailwind CSS v4, 3D는 앱과 같은 three.js + React Three Fiber + drei, 스크롤 움직임은 GSAP. 앱 3D 코드는 `src/ovice/`에 폴더 모양 그대로 복사해 쓴다(그 안 README 참고).
-- 글꼴 · 색 (임시, 2026-12-05): 제목 Fredoka, 본문 Pretendard, 바탕 밝은 회색 `#F4F4F6`, 강조 주황 `#F5570A`(앱 3D 색에 맞춤). 소유자가 아직 확정하지 않았다.
+- 글꼴 · 색 (2026-12-05, 소유자 확정 2026-12-17): 제목 Fredoka, 본문 Pretendard, 바탕 밝은 회색 `#F4F4F6`, 강조 주황 `#F5570A`(앱 3D 색에 맞춤).
 
 ## 일하는 순서
 
@@ -27,6 +27,7 @@
 ## 계속 유효한 사실
 
 - 배포: GitHub 레포 `merx88/ovice-landing`이 Vercel에 연결돼 있다. `main`에 올리면 바로 공개 페이지(`https://ovice.vercel.app`)에 반영되므로, 작업은 따로 가지에서 하고 소유자 확인 뒤 합친다.
-- 앱은 아직 나오지 않았다: 내려받기는 "곧 나와요". 이메일은 받지 않는다.
+- 앱은 아직 나오지 않았다: 내려받기는 "곧 나와요". 이메일은 받지 않는다(모으는 칸 없음).
+- 연락처 (소유자 요청, 2026-12-17): 맨 아래에 Instagram `@not_karrot_dev`와 Gmail `wjang07@gmail.com`을 적는다(`src/content.ts`의 `CONTACT`).
 - 지원 운영체제는 처음엔 macOS만.
 - 페이지 글은 한국어와 영어 둘 다. 한국어는 `/`(`index.html`), 영어는 `/en/`(`en/index.html`), 앱 코드는 같고 페이지의 `lang`으로 글을 고른다(`src/content.ts`). 오른쪽 위 링크로 서로 오가고, 자동으로 넘기지 않는다.

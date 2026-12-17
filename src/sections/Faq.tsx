@@ -1,6 +1,6 @@
 // 장면 6: 스크롤 이야기가 끝난 뒤의 보통 페이지. 자주 묻는 질문(눌러서 펴는 칸)과 맨 아래.
 // 접었다 펴기는 브라우저 기본(details/summary)이라 키보드(Tab, Enter·Space)와 화면 읽기 프로그램이 그대로 된다.
-import type { Content } from '../content'
+import { CONTACT, type Content } from '../content'
 import { ComingSoon } from './ComingSoon'
 
 export function Faq({ content }: { content: Content }) {
@@ -42,6 +42,24 @@ export function Faq({ content }: { content: Content }) {
               {faq.backToTop} ↑
             </a>
           </div>
+        </div>
+        {/* 연락처: Instagram(새 창)과 Gmail(메일 앱). */}
+        <div className="mx-auto mt-8 flex max-w-3xl flex-col gap-1 border-t border-ink/10 pt-6 md:flex-row md:items-center md:gap-8">
+          <h2 className="text-sm font-semibold text-ink-soft">{faq.contactTitle}</h2>
+          <ul className="flex flex-wrap gap-x-6">
+            <li>
+              <a href={CONTACT.instagram.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-ink underline-offset-4 hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <span className="text-ink-soft">Instagram</span> {CONTACT.instagram.label}
+                <span className="sr-only">({faq.opensNewTab})</span>
+                <span aria-hidden className="text-ink-soft">↗</span>
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${CONTACT.email}`} className="inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-ink underline-offset-4 hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <span className="text-ink-soft">Gmail</span> {CONTACT.email}
+              </a>
+            </li>
+          </ul>
         </div>
       </footer>
     </>

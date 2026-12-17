@@ -25,6 +25,15 @@ describe('자주 묻는 질문', () => {
     expect(screen.getByText(first.answer)).toBeVisible()
   })
 
+  it('맨 아래에 연락처: Instagram은 새 창, Gmail은 메일 쓰기', () => {
+    render(<Faq content={CONTENT.ko} />)
+    const insta = screen.getByRole('link', { name: /not_karrot_dev/ })
+    expect(insta).toHaveAttribute('href', 'https://www.instagram.com/not_karrot_dev/')
+    expect(insta).toHaveAttribute('target', '_blank')
+    expect(insta).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(screen.getByRole('link', { name: /wjang07@gmail\.com/ })).toHaveAttribute('href', 'mailto:wjang07@gmail.com')
+  })
+
   it('맨 아래에 곧 나와요와 macOS가 다시 있다', () => {
     render(<Faq content={CONTENT.ko} />)
     const footer = screen.getByRole('contentinfo')

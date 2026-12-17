@@ -18,6 +18,12 @@ export interface FloorNames {
 /** 장면 4 건물 이름표: 이름과 하는 일 한 줄. */
 export type BuildingNames = Record<'claude' | 'company' | 'site' | 'plant', { name: string; role: string }>
 
+/** 연락처(소유자가 준 것, 2026-12-17). 두 언어 같은 값. */
+export const CONTACT = {
+  instagram: { href: 'https://www.instagram.com/not_karrot_dev/', label: '@not_karrot_dev' },
+  email: 'wjang07@gmail.com',
+} as const
+
 /** 장면 6: 자주 묻는 질문과 맨 아래. */
 export interface FaqContent {
   title: string
@@ -25,6 +31,9 @@ export interface FaqContent {
   /** 맨 아래 한 줄 소개. */
   footerLine: string
   backToTop: string
+  /** 맨 아래 연락처 제목(Instagram, Gmail은 `CONTACT`). 새 창으로 열린다는 안내도. */
+  contactTitle: string
+  opensNewTab: string
   /** 키보드 사용자가 긴 이야기를 건너뛰는 링크. */
   skipStory: string
 }
@@ -150,6 +159,8 @@ export const CONTENT: Record<Lang, Content> = {
       ],
       footerLine: '내 Claude Code의 작은 도시',
       backToTop: '맨 위로',
+      contactTitle: '연락하기',
+      opensNewTab: '새 창에서 열려요',
       skipStory: '이야기 건너뛰고 자주 묻는 질문으로',
     },
     langSwitch: { label: 'English', href: '/en/', hreflang: 'en' },
@@ -237,6 +248,8 @@ export const CONTENT: Record<Lang, Content> = {
       ],
       footerLine: 'Your Claude Code, as a tiny city',
       backToTop: 'Back to top',
+      contactTitle: 'Contact',
+      opensNewTab: 'opens in a new tab',
       skipStory: 'Skip the story, go to questions',
     },
     langSwitch: { label: '한국어', href: '/', hreflang: 'ko' },
